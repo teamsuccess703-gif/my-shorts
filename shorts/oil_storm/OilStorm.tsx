@@ -37,7 +37,9 @@ const Inner: React.FC = () => {
   const wv = waveAt(F); P.wave.visible = wv.on && wv.H > 0.3; if (P.wave.visible) { P.wave.set(wv.H, wv.curl, 3 + F / 30); P.wave.position.set(0, 0, wv.Z); }
   const rS = slickAt(F); P.slick.visible = rS > 0; P.slick.scale.setScalar(Math.max(0.01, rS)); P.slick.position.set(2, W.sea.height(2, 4 + rS * 0.3, 3 + F / 30) + 0.12, 4 + rS * 0.3);
   const shot = shotAt(F), s = shot.cam(F), M = W.ship.deck.matrixWorld;
-  const cp = new THREE.Vector3(...s.pos).applyMatrix4(M), tp = new THREE.Vector3(...s.target).applyMatrix4(M);
+  // deck shots ride the ship; outside shots are in world metres (the ship at the origin), so the ship visibly rolls and rises on the wave
+  const world = shot.place === "outside" || shot.place === "mech";
+  const cp = new THREE.Vector3(...s.pos), tp = new THREE.Vector3(...s.target); if (!world) { cp.applyMatrix4(M); tp.applyMatrix4(M); }
   const fwd = tp.clone().sub(cp).normalize(), up = new THREE.Vector3(0, 1, 0).applyAxisAngle(fwd, THREE.MathUtils.degToRad(s.roll));
   cam.position.copy(cp); cam.up.copy(up); cam.lookAt(tp); cam.fov = s.fov; cam.near = 0.03; cam.far = 2500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   const e = W.update(F, cam, hourAt(F));

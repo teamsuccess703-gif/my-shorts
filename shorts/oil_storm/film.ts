@@ -65,7 +65,7 @@ export const SHOTS: ShotDef[] = [
     cam: move(626, 713, { p: [1.9, 1.05, -0.2], t: [0.4, 1.0, 1.5], fov: 86 }, { p: [1.7, 1.05, 0.05], t: [0.4, 1.02, 1.55], fov: 84 }) },
   // 8 · "les remplit d'huile et les accroche à la proue": the three sacks swing under the bowsprit, dripping
   { id: "8b", f0: 713, f1: 776, place: "deck", cast: [],
-    cam: move(713, 776, { p: [6.6, 1.7, 4.2], t: [8.8, 0.9, 0], fov: 80 }, { p: [6.9, 1.6, 3.8], t: [8.9, 0.85, 0], fov: 78 }) },
+    cam: move(713, 776, { p: [4.6, 2.3, 5.6], t: [8.6, 0.9, 0], fov: 78 }, { p: [5.0, 2.2, 5.2], t: [8.7, 0.85, 0], fov: 76 }) },
   // 9 · "Il ne se passe rien.": the little ship, still in the storm
   { id: "9", f0: 776, f1: 807, place: "outside", cast: ["cook"],
     cam: move(776, 807, { p: [15, 6.5, 16], t: [0, 2, 0], fov: 74 }, { p: [14, 6.2, 15], t: [0, 2, 0.3], fov: 74 }, 2.5) },
@@ -77,10 +77,10 @@ export const SHOTS: ShotDef[] = [
     cam: move(869, 938, { p: [3.75, 0.55, -0.6], t: [2.15, 1.15, 0.5], fov: 88 }, { p: [3.45, 0.6, -0.35], t: [2.15, 1.2, 0.5], fov: 86 }) },
   // 11 · "Puis une vague noire se dresse derrière eux": wide, the black wave rises behind the ship
   { id: "11a", f0: 938, f1: 989, place: "outside", cast: ["cook", "bosun", "sailorA", "sailorB"],
-    cam: move(938, 989, { p: [6, 2.6, 26], t: [0, 7, -30], fov: 80 }, { p: [5, 2.4, 22], t: [0, 8, -30], fov: 80 }, 2) },
+    cam: move(938, 989, { p: [8, 3.5, 30], t: [0, 7, -30], fov: 80 }, { p: [7, 3.2, 26], t: [0, 8, -30], fov: 80 }, 2) },
   // 11 · "plus haute que le mât": low on the deck, the bosun still laughing, the wall above the mast behind him
   { id: "11b", f0: 989, f1: 1023, place: "deck", cast: ["bosun", "sailorB"],
-    cam: move(989, 1023, { p: [3.7, 0.7, 2.0], t: [1.0, 5.5, -14], fov: 98 }, { p: [3.6, 0.65, 2.1], t: [1.0, 6.5, -14], fov: 98 }) },
+    cam: move(989, 1023, { p: [3.6, 0.7, 1.2], t: [1.0, 5.5, -14], fov: 98 }, { p: [3.5, 0.65, 1.3], t: [1.0, 6.5, -14], fov: 98 }) },
   // 12 · "Tout le monde se fige": wide on the deck, all four frozen
   { id: "12a", f0: 1023, f1: 1058, place: "deck", cast: ["cook", "bosun", "sailorA", "sailorB"],
     cam: move(1023, 1058, { p: [4.4, 0.75, -1.2], t: [1.0, 1.15, 1.0], fov: 96 }, { p: [4.3, 0.75, -1.1], t: [1.0, 1.15, 1.0], fov: 95 }, 0.5) },
@@ -95,10 +95,10 @@ export const SHOTS: ShotDef[] = [
     cam: move(1179, 1677, { p: [5, 9, 13], t: [2, -1, 5], fov: 72 }, { p: [3.5, 7, 9.5], t: [2, -1, 5], fov: 72 }, 1) },
   // 18 · "Alors la vague géante arrive sans un bruit": wide, the smooth hump comes at the ship
   { id: "18a", f0: 1677, f1: 1746, place: "outside", cast: ["cook", "bosun", "sailorA", "sailorB"],
-    cam: move(1677, 1746, { p: [20, 5, 30], t: [0, 4, -8], fov: 78 }, { p: [18, 5, 27], t: [0, 4, -6], fov: 78 }, 1.5) },
+    cam: move(1677, 1746, { p: [28, 7, 38], t: [0, 5, -12], fov: 74 }, { p: [26, 7, 35], t: [0, 5, -10], fov: 74 }, 1.5) },
   // 18 · "et roule sous eux comme un chat sous une couverture": the ship is lifted over the hump and set down again
   { id: "18b", f0: 1746, f1: 1817, place: "outside", cast: ["cook", "bosun", "sailorA", "sailorB"],
-    cam: move(1746, 1817, { p: [24, 3, 20], t: [0, 3, 0], fov: 76 }, { p: [22, 3, 18], t: [0, 3, 0], fov: 76 }, 1) },
+    cam: move(1746, 1817, { p: [44, 7, 34], t: [0, 6, 0], fov: 58 }, { p: [42, 7, 32], t: [0, 6, 0], fov: 58 }, 1) },
   // 19 · "Pas une seule vague ne se brise sur le pont.": the deck, all four relieved
   { id: "19", f0: 1817, f1: 1874, place: "deck", cast: ["cook", "bosun", "sailorA", "sailorB"],
     cam: move(1817, 1874, { p: [3.9, 1.25, -0.6], t: [0.8, 1.0, 1.0], fov: 90 }, { p: [3.6, 1.2, -0.4], t: [0.8, 1.0, 1.0], fov: 88 }) },
@@ -216,14 +216,14 @@ export const canAt = (F: number, cookHandR: V3 | null, bosunHandR: V3 | null = n
 /** the flour bursts out of the sack on "éventre" (8) */
 export const flourAt = (F: number) => (F < 634 || F > 672 ? -1 : (F - 634) / 38);
 /** the 3 oil sacks hang at the bow from "accroche" (8) on, and drip */
-export const sacksOn = (F: number) => F >= 743;
+export const sacksOn = (F: number) => F >= 713;
 
 // ---------- the sea's story: the giant wave, the golden slick, the calm ----------
 export const WAVE_H = 17;   // taller than the mast (11.5 m above the deck)
 /** world z of the wave's crest, its height and its curl (it travels towards +z, from port to starboard, under the ship) */
 export const waveAt = (F: number) => {
-  const H = WAVE_H * ramp(F, 940, 1012) * (1 - 0.35 * ramp(F, 1790, 1860));
-  const Z = F < 1690 ? mix(-72, -62, ramp(F, 938, 1677)) : mix(-62, 60, ramp(F, 1690, 1825));
+  const H = WAVE_H * ramp(F, 940, 1000) * (1 - 0.35 * ramp(F, 1790, 1860));
+  const Z = F < 1690 ? mix(-48, -42, ramp(F, 938, 1677)) : mix(-42, 60, ramp(F, 1690, 1825));
   const curl = 1 - ramp(F, 1559, 1654);   // the explanation's last sentence: the crest stays smooth
   return { H, Z, curl, on: F >= 938 };
 };

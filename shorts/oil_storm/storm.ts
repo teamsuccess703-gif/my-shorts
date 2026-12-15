@@ -106,7 +106,7 @@ export const giantWave = (W = 160, depth = 30) => {
   geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.05, side: THREE.DoubleSide, fog: true });
   const mesh = new THREE.Mesh(geo, m); mesh.frustumCulled = false;
-  const cBase = new THREE.Color("#0a2350"), cMid = new THREE.Color("#174f8e"), cTop = new THREE.Color("#4f9fd6"), cFoam = new THREE.Color("#f2f8ff"), c = new THREE.Color();
+  const cBase = new THREE.Color("#040c22"), cMid = new THREE.Color("#0c2650"), cTop = new THREE.Color("#2f6fae"), cFoam = new THREE.Color("#f2f8ff"), c = new THREE.Color();
   const CREST = 0.55;   // the share of rows on the back slope
   const set = (H: number, curl: number, t: number) => {
     const front = depth * 0.7 * (1 - 0.8 * curl);   // how far the front face reaches (short = steep)
