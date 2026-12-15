@@ -94,6 +94,8 @@ jobs:
           N=$(( ${{ matrix.to }} - ${{ matrix.from }} + 1 ))
           echo "$N images en $(( END-START )) s, soit $(( (END-START)*10/N ))/10 s par image"
           echo "${{ matrix.drop }}" > out/part_${{ matrix.i }}.drop
+          echo "--- erreurs du navigateur (s'il y en a) ---"
+          grep -iE "error|uncaught|nan|exception|lost" logs/part_${{ matrix.i }}.log | grep -v "Texture marked for update" | head -20 || true
       - uses: actions/upload-artifact@v4
         with:
           name: part-${{ matrix.i }}
@@ -101,6 +103,12 @@ jobs:
             out/part_${{ matrix.i }}.mp4
             out/part_${{ matrix.i }}.drop
           retention-days: 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-${{ matrix.i }}
+          path: logs/part_${{ matrix.i }}.log
+          retention-days: 3
 
   assemble:
     needs: [plan, render]
