@@ -4,3 +4,7 @@ public/tex/
 public/sky/
 __pycache__/
 *.pyc
+
+shorts/*/*.mp3
+shorts/*/*.wav
+shorts/*/alignment_*.json
