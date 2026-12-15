@@ -1,6 +1,6 @@
-# Rendu de la vidéo sur un serveur GitHub (pas sur ton PC).
+# Rendu de la vidéo sur les serveurs GitHub (pas sur ton PC), découpé en morceaux rendus en même temps.
 # Lancer : onglet "Actions" du dépôt -> "Rendu video" -> "Run workflow".
-# La vidéo se télécharge ensuite en bas de la page du rendu, section "Artifacts".
+# La vidéo se télécharge ensuite en bas de la page du rendu, section "Artifacts" (nom = "video-<nom>").
 name: Rendu video
 
 on:
@@ -22,62 +22,116 @@ on:
         description: "Échelle : 0.5 = test 540x960, 1 = final 1080x1920"
         default: "0.5"
         required: true
+      morceaux:
+        description: "Nombre de morceaux rendus en parallèle (1 à 20)"
+        default: "10"
+        required: true
       frames:
         description: "Plage d'images (ex. 0-9 pour mesurer le temps). Vide = toute la vidéo"
         default: ""
         required: false
 
 jobs:
-  render:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 30
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      fps: ${{ steps.plan.outputs.fps }}
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: "lts/*"
           cache: npm
-
-      - name: Installer les dépendances
-        run: npm ci
-
-      - name: Cache des fichiers gratuits (ciels, texture)
-        uses: actions/cache@v4
+      - run: npm ci
+      - uses: actions/cache@v4
         with:
           path: |
             public/sky
             public/tex
           key: cc0-assets-v1
-
-      - name: Télécharger les fichiers gratuits
-        run: npm run fetch-assets
-
+      - run: npm run fetch-assets
       - name: Vérifier le code
         run: npm run typecheck
+      - run: npx remotion browser ensure
+      - name: Découper en morceaux
+        id: plan
+        run: node scripts/plan_rendu.mjs "${{ inputs.entry }}" "${{ inputs.composition }}" "${{ inputs.morceaux }}" "${{ inputs.frames }}"
 
-      - name: Navigateur de rendu
-        run: npx remotion browser ensure
-
-      - name: Rendu
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: true
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: morceau ${{ matrix.i }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "lts/*"
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: |
+            public/sky
+            public/tex
+          key: cc0-assets-v1
+      - run: npm run fetch-assets
+      - run: npx remotion browser ensure
+      - name: Rendu des images ${{ matrix.from }}-${{ matrix.to }}
         run: |
           mkdir -p out logs
-          FRAMES=""
-          if [ -n "${{ inputs.frames }}" ]; then FRAMES="--frames=${{ inputs.frames }}"; fi
           START=$(date +%s)
-          npx remotion render "${{ inputs.entry }}" "${{ inputs.composition }}" "out/${{ inputs.nom }}.mp4" \
-            --scale=${{ inputs.scale }} --crf=16 --gl=swangle --concurrency=2 --timeout=240000 $FRAMES \
-            > logs/render.log 2>&1 || { tail -40 logs/render.log; exit 1; }
+          npx remotion render "${{ inputs.entry }}" "${{ inputs.composition }}" "out/part_${{ matrix.i }}.mp4" \
+            --frames=${{ matrix.from }}-${{ matrix.to }} --scale=${{ inputs.scale }} --crf=10 \
+            --gl=swangle --concurrency=$(nproc) --timeout=240000 \
+            > logs/part_${{ matrix.i }}.log 2>&1 || { tail -40 logs/part_${{ matrix.i }}.log; exit 1; }
           END=$(date +%s)
-          tail -5 logs/render.log
-          echo "Durée du rendu : $(( (END-START)/60 )) min $(( (END-START)%60 )) s"
-
-      - name: Récupérer la vidéo
-        if: always()
-        uses: actions/upload-artifact@v4
+          N=$(( ${{ matrix.to }} - ${{ matrix.from }} + 1 ))
+          echo "$N images en $(( END-START )) s, soit $(( (END-START)*10/N ))/10 s par image"
+          echo "${{ matrix.drop }}" > out/part_${{ matrix.i }}.drop
+      - uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.nom }}
+          name: part-${{ matrix.i }}
           path: |
-            out/*.mp4
-            logs/render.log
+            out/part_${{ matrix.i }}.mp4
+            out/part_${{ matrix.i }}.drop
+          retention-days: 1
+
+  assemble:
+    needs: [plan, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: parts
+          merge-multiple: true
+      - name: Assembler les morceaux
+        run: |
+          which ffmpeg || { sudo apt-get update -q && sudo apt-get install -y -q ffmpeg; }
+          cd parts
+          INPUTS=""; FILTER=""; N=0
+          for f in $(ls part_*.mp4 | sort); do
+            DROP=$(cat "${f%.mp4}.drop")
+            INPUTS="$INPUTS -i $f"
+            FILTER="$FILTER[$N:v]trim=start_frame=$DROP,setpts=PTS-STARTPTS[v$N];"
+            N=$((N+1))
+          done
+          CONCAT=""; for i in $(seq 0 $((N-1))); do CONCAT="$CONCAT[v$i]"; done
+          ffmpeg -hide_banner -loglevel error $INPUTS \
+            -filter_complex "${FILTER}${CONCAT}concat=n=$N:v=1:a=0[out]" -map "[out]" \
+            -r ${{ needs.plan.outputs.fps }} -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p -movflags +faststart \
+            "../${{ inputs.nom }}.mp4"
+          cd ..
+          ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,height,nb_read_frames -of csv=p=0 "${{ inputs.nom }}.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ inputs.nom }}
+          path: ${{ inputs.nom }}.mp4
           retention-days: 14
