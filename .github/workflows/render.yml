@@ -1,0 +1,83 @@
+# Rendu de la vidéo sur un serveur GitHub (pas sur ton PC).
+# Lancer : onglet "Actions" du dépôt -> "Rendu video" -> "Run workflow".
+# La vidéo se télécharge ensuite en bas de la page du rendu, section "Artifacts".
+name: Rendu video
+
+on:
+  workflow_dispatch:
+    inputs:
+      entry:
+        description: "Fichier d'entrée (ex. examples/pirate_ship/index.ts ou shorts/<nom>/index.ts)"
+        default: "examples/pirate_ship/index.ts"
+        required: true
+      composition:
+        description: "Composition (ex. PirateShip, PirateShipNoCaptions)"
+        default: "PirateShip"
+        required: true
+      nom:
+        description: "Nom du fichier de sortie (sans .mp4)"
+        default: "test"
+        required: true
+      scale:
+        description: "Échelle : 0.5 = test 540x960, 1 = final 1080x1920"
+        default: "0.5"
+        required: true
+      frames:
+        description: "Plage d'images (ex. 0-9 pour mesurer le temps). Vide = toute la vidéo"
+        default: ""
+        required: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "lts/*"
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Cache des fichiers gratuits (ciels, texture)
+        uses: actions/cache@v4
+        with:
+          path: |
+            public/sky
+            public/tex
+          key: cc0-assets-v1
+
+      - name: Télécharger les fichiers gratuits
+        run: npm run fetch-assets
+
+      - name: Vérifier le code
+        run: npm run typecheck
+
+      - name: Navigateur de rendu
+        run: npx remotion browser ensure
+
+      - name: Rendu
+        run: |
+          mkdir -p out logs
+          FRAMES=""
+          if [ -n "${{ inputs.frames }}" ]; then FRAMES="--frames=${{ inputs.frames }}"; fi
+          START=$(date +%s)
+          npx remotion render "${{ inputs.entry }}" "${{ inputs.composition }}" "out/${{ inputs.nom }}.mp4" \
+            --scale=${{ inputs.scale }} --crf=16 --gl=swangle --concurrency=4 --timeout=240000 $FRAMES \
+            > logs/render.log 2>&1 || { tail -40 logs/render.log; exit 1; }
+          END=$(date +%s)
+          tail -5 logs/render.log
+          echo "Durée du rendu : $(( (END-START)/60 )) min $(( (END-START)%60 )) s"
+
+      - name: Récupérer la vidéo
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.nom }}
+          path: |
+            out/*.mp4
+            logs/render.log
+          retention-days: 14
