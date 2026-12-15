@@ -13,8 +13,8 @@ const MARKS: { m: CastMember; at: [number, number]; w: 1 | -1 }[] = [
   { m: SAILOR_A, at: [-1.6, -0.95], w: -1 }, { m: BOSUN, at: [-2.2, -0.35], w: 1 }, { m: COOK, at: [-2.45, 0.28], w: -1 }, { m: SAILOR_B, at: [-1.75, 1.15], w: 1 },
 ];
 
-/** measured on the first line-up render: facing exactly at the camera came out turned ~45° towards +z (screen right); this brings the faces back to camera */
-const TURN_FIX = -0.75;
+/** measured on the line-up renders: 0 came out turned ~45° towards screen right, −0.75 even more; so the fix is positive */
+const TURN_FIX = 0.8;
 /** a blink every ~3.5 s (frames), shifted per character */
 const BLINKS = Array.from({ length: 20 }, (_, k) => 50 + k * 105);
 
