@@ -63,6 +63,41 @@ export const makeStormSky = (moonDir: THREE.Vector3, n = 16) => {
     } };
 };
 
+/** THE BOSUN'S PIPE: a dark wooden bowl with a curved black stem (origin = the bowl) */
+export const pipe = () => {
+  const g = new THREE.Group(), wood = mt("#5a3218", 0.35), stem = mt("#1c1412", 0.5);
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.022, 0.05, 14), wood); g.add(bowl);
+  const ember = new THREE.Mesh(new THREE.CircleGeometry(0.022, 12), new THREE.MeshStandardMaterial({ color: "#ff8a2a", emissive: new THREE.Color("#ff6a10"), emissiveIntensity: 1.6 }));
+  ember.rotation.x = -Math.PI / 2; ember.position.y = 0.0255; g.add(ember);
+  const s = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.008, 0.13, 8), stem); s.rotation.z = Math.PI / 2 - 0.35; s.position.set(0.07, 0.0, 0); g.add(s);
+  return g;
+};
+
+/** SPRAY / SPLASH: a burst of white foam puffs; set(k) with k in [0, 1] = life (−1 = hidden). Puffs rise along `dir`, spread and fade */
+export const sprayBurst = (n: number, size: number, dir: THREE.Vector3, spread: number, seed: number) => {
+  const g = new THREE.Group(), tex = cloudTex(seed + 40);
+  const ps = Array.from({ length: n }, (_, i) => { const m = new THREE.SpriteMaterial({ map: tex, color: "#e8f2ff", transparent: true, depthWrite: false, fog: true });
+    const s = new THREE.Sprite(m); g.add(s);
+    return { s, m, v: new THREE.Vector3((hash(i, seed) - 0.5) * spread, (hash(i, seed + 1) - 0.2) * spread * 0.6, (hash(i, seed + 2) - 0.5) * spread).add(dir), d: hash(i, seed + 3) * 0.25, r: 0.6 + hash(i, seed + 4) * 0.8 }; });
+  return Object.assign(g, { set: (k: number) => { g.visible = k >= 0 && k <= 1;
+    for (const p of ps) { const q = Math.max(0, Math.min(1, (k - p.d) / (1 - p.d)));
+      p.s.position.copy(p.v).multiplyScalar(q).add(new THREE.Vector3(0, -2.2 * q * q, 0)); p.s.scale.setScalar(size * p.r * (0.4 + q)); p.m.opacity = q <= 0 ? 0 : 0.9 * (1 - Math.pow(q, 2)); } } });
+};
+
+/** the golden thread of oil: a thin glowing tube from a to b (deck-local), set each frame */
+export const oilStream = () => {
+  const m = new THREE.MeshStandardMaterial({ color: "#ffcf5a", emissive: new THREE.Color("#e8a020"), emissiveIntensity: 0.9, roughness: 0.25, metalness: 0.1 });
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.004, 1, 8, 1, true), m);
+  const up = new THREE.Vector3(0, 1, 0);
+  return Object.assign(tube, { span: (a: THREE.Vector3, b: THREE.Vector3) => { const d = b.clone().sub(a), L = d.length();
+    tube.position.copy(a).addScaledVector(d, 0.5); tube.scale.set(1, L, 1); tube.quaternion.setFromUnitVectors(up, d.normalize()); } });
+};
+
+/** a coil of rope held in a hand (origin = the grip) */
+export const ropeCoil = () => { const g = new THREE.Group(); const m = mt("#c9a46a");
+  for (let i = 0; i < 4; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.15 + 0.008 * i, 0.016, 8, 28), m); t.position.y = -0.15; t.rotation.y = i * 0.25; t.position.x = 0.01 * i; g.add(t); }
+  return g; };
+
 /** a painted SIGN texture: bold letters on a coloured ground (signs are emissive so the night light does not wash them out) */
 export const signTex = (text: string, o: { bg: string; fg: string; w?: number; h?: number; repeat?: number }) => {
   const W = o.w ?? 512, H = o.h ?? 160, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d")!;

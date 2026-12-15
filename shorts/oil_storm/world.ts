@@ -19,7 +19,7 @@ export type HourMix = { a: Hour; b?: Hour; k?: number };
 export type World = ReturnType<typeof mountWorld>;
 
 /** storm = the oil_storm set: storm swell, rain, lightning, swinging lanterns, the oil can and the 3 flour sacks at the bow */
-export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, o: { storm?: boolean } = {}) => {
+export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, o: { storm?: boolean; /** false = no oil can standing on the deck (the film puts it in the cook's hand) */ deckCan?: boolean } = {}) => {
   texBase(staticFile("tex/"));
   gl.toneMapping = THREE.NeutralToneMapping;   // Neutral: painted colours come out as painted (ACES dulls and greys them)
   gl.toneMappingExposure = 1.0; gl.localClippingEnabled = true;
@@ -34,7 +34,7 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, o: { sto
   // the storm props: the oil can on the deck, the 3 flour sacks hanging outboard of the bow rail
   const sacks: ReturnType<typeof flourSack>[] = [];
   if (o.storm) {
-    const can = oilCan(); can.position.set(OIL_CAN.at[0], 0, OIL_CAN.at[1]); can.rotation.y = 2.4; C.add(can);
+    if (o.deckCan !== false) { const can = oilCan(); can.position.set(OIL_CAN.at[0], 0, OIL_CAN.at[1]); can.rotation.y = 2.4; C.add(can); }
     const heel = ship.anchors.bow.clone().add(new THREE.Vector3(-0.4, -0.1, 0));
     SACKS.forEach((s, i) => { const sk = flourSack(i * 1.7); sk.position.set(heel.x + s.d * BOWSPRIT_DIR[0], heel.y + s.d * BOWSPRIT_DIR[1] - 0.09, 0); ship.g.add(sk); sacks.push(sk); });
   }

@@ -2,10 +2,14 @@
 import React from "react";
 import { Composition } from "remotion";
 import { PirateShip } from "./PirateShip";
+import { OilStorm } from "./OilStorm";
 import { FRAMES, FPS, WIDTH, HEIGHT, STORM_FRAMES } from "./layout";
 
 export const Root: React.FC = () => (
   <>
+    {/* oil_storm · THE FILM (block by block: film.ts BLOCK1_END), with and without captions */}
+    <Composition id="OilStorm" component={OilStorm} durationInFrames={STORM_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ captions: true }} />
+    <Composition id="OilStormNoCaptions" component={OilStorm} durationInFrames={STORM_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ captions: false }} />
     {/* oil_storm · stop 3: the storm set alone (no characters, no captions), to approve before anything moves */}
     <Composition id="Decor" component={PirateShip} durationInFrames={STORM_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ hour: "storm" as const, skeleton: false, captions: false, decor: true }} />
     {/* oil_storm · the cast in the approved set: cook, bosun and two deckhands in a row */}
