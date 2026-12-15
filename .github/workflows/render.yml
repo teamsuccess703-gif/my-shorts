@@ -66,7 +66,7 @@ jobs:
           if [ -n "${{ inputs.frames }}" ]; then FRAMES="--frames=${{ inputs.frames }}"; fi
           START=$(date +%s)
           npx remotion render "${{ inputs.entry }}" "${{ inputs.composition }}" "out/${{ inputs.nom }}.mp4" \
-            --scale=${{ inputs.scale }} --crf=16 --gl=swangle --concurrency=2--timeout=240000 $FRAMES \
+            --scale=${{ inputs.scale }} --crf=16 --gl=swangle --concurrency=2 --timeout=240000 $FRAMES \
             > logs/render.log 2>&1 || { tail -40 logs/render.log; exit 1; }
           END=$(date +%s)
           tail -5 logs/render.log
