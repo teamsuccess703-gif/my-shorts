@@ -24,7 +24,7 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, o: { sto
   gl.toneMapping = THREE.NeutralToneMapping;   // Neutral: painted colours come out as painted (ACES dulls and greys them)
   gl.toneMappingExposure = 1.0; gl.localClippingEnabled = true;
   const root = new THREE.Group(), L: Lights = mountLights(scene, gl), sea = o.storm ? new Sea(root, STORM_WAVES) : new Sea(root);
-  const ship = buildShip(SLOOP); root.add(ship.g); ship.sides.forEach((m) => { m.castShadow = false; });   // a grazing sun would cover the whole deck in the hull's shadow
+  const ship = buildShip(o.storm ? { ...SLOOP, flag: false } : SLOOP);   // the storm ship is a merchant sloop: no skull flag root.add(ship.g); ship.sides.forEach((m) => { m.castShadow = false; });   // a grazing sun would cover the whole deck in the hull's shadow
 
   // deck props (local to the deck: y = 0 is the planking). 3-5 props with character in the foreground of every frame.
   const C = ship.deck;

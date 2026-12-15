@@ -50,7 +50,7 @@ export const SHOTS: ShotDef[] = [
     cam: move(344, 389, { p: [3.75, 0.55, -0.6], t: [2.15, 1.15, 0.5], fov: 88 }, { p: [3.5, 0.58, -0.4], t: [2.15, 1.2, 0.5], fov: 87 }) },
   // 5 · "pipe tombe dans l'écume": insert, the pipe falls past the rail into the foam
   { id: "5b", f0: 389, f1: 430, place: "pipe", cast: [],
-    cam: move(389, 430, { p: [2.3, 1.45, 1.75], t: [2.45, -0.9, 3.2], fov: 92 }, { p: [2.3, 1.4, 1.8], t: [2.45, -1.0, 3.25], fov: 90 }) },
+    cam: move(389, 430, { p: [2.2, 2.05, 1.95], t: [2.5, -1.1, 3.1], fov: 92 }, { p: [2.22, 1.98, 2.0], t: [2.5, -1.15, 3.15], fov: 90 }) },
   // 6 · "Verse-lui de la soupe aussi, le cuistot !": close on the bosun shouting, hands cupped
   { id: "6", f0: 430, f1: 486, place: "deck", cast: ["bosun", "sailorB"],
     cam: move(430, 486, { p: [3.35, 1.0, -0.35], t: [2.15, 1.35, 0.5], fov: 84 }, { p: [3.05, 1.02, -0.15], t: [2.15, 1.38, 0.5], fov: 82 }) },
@@ -61,7 +61,9 @@ export const shotAt = (F: number) => SHOTS.find((s) => F >= s.f0 && F < s.f1) ??
 
 // ---------- helpers ----------
 const wordF = (i: number) => WORDS_FR[i].f0;
-const towards = (p: [number, number], q: [number, number]) => Math.atan2(q[0] - p[0], q[1] - p[1]);
+/** body heading that turns the face to the camera at q. Measured on the first block render: atan2 towards the camera showed the BACK
+ *  of the heads in this set (the example's camera sits on the other side), so the heading is flipped by π */
+const towards = (p: [number, number], q: [number, number]) => Math.atan2(q[0] - p[0], q[1] - p[1]) + Math.PI;
 const D2 = (p: [number, number]): [number, number] => [m2D(p[0]), m2D(p[1])];
 const D3 = (p: V3): V3 => [m2D(p[0]), m2D(p[1]), m2D(p[2])];
 const camD = (s: Shot) => [m2D(s.pos[0]), m2D(s.pos[2])] as [number, number];

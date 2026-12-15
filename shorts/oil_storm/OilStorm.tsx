@@ -71,7 +71,7 @@ const Captions: React.FC = () => {
     <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 500, pointerEvents: "none" }}>
       <div style={{ maxWidth: 940, textAlign: "center", fontFamily: "Arial Black, Arial, sans-serif", fontSize: 78, lineHeight: 1.12, fontWeight: 900, textTransform: "uppercase" }}>
         {c.words.map((w, i) => { const on = F >= w.f0 && F < w.f1 + 2, shown = F >= w.f0 - 1;
-          return <span key={i} style={{ color: on ? "#ffd23a" : "#ffffff", opacity: shown ? 1 : 0, WebkitTextStroke: "11px #10121e", paintOrder: "stroke", marginRight: 20,
+          return <span key={i} style={{ color: on ? "#ffd23a" : "#ffffff", opacity: shown ? 1 : 0, WebkitTextStroke: "11px #10121e", paintOrder: "stroke", margin: "0 18px",
             display: "inline-block", transform: `scale(${on ? 1.08 : 1})` }}>{w.t}</span>; })}
       </div>
     </AbsoluteFill>
