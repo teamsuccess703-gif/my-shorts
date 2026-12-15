@@ -13,7 +13,7 @@ import { addSkeletonOverlay, skeletonDebugDefault } from "../../kit/character/de
 import { mountWorld } from "./world";
 import { POSES } from "./acting";
 import { LINEUP } from "./lineup";
-import { shipCam, decorCam, WIDTH, HEIGHT, CAPTAIN_WORDS, DECKHAND_WORDS } from "./layout";
+import { shipCam, decorCam, castCam,WIDTH, HEIGHT, CAPTAIN_WORDS, DECKHAND_WORDS } from "./layout";
 import type { Hour } from "./lights";
 
 export type PirateShipProps = { hour?: Hour; skeleton?: boolean; /** false = no captions (for checkers/flaw_scan.py: every word change would count as a pop) */ captions?: boolean;
@@ -31,7 +31,7 @@ const Inner: React.FC<{ hour: Hour; skeleton: boolean; decor: boolean; lineup: b
 
   // 1) the ship rides the waves; 2) the camera is placed in deck space, so it bobs with the ship (the horizon stays level: world up + a small roll)
   W.float(F);
-  const s = decor ? decorCam(F) : shipCam(F), M = W.ship.deck.matrixWorld;
+  const s = decor ? (lineup ? castCam(F) : decorCam(F)) : shipCam(F), M = W.ship.deck.matrixWorld;
   const cp = new THREE.Vector3(...s.pos).applyMatrix4(M), tp = new THREE.Vector3(...s.target).applyMatrix4(M);
   const fwd = tp.clone().sub(cp).normalize(), up = new THREE.Vector3(0, 1, 0).applyAxisAngle(fwd, THREE.MathUtils.degToRad(s.roll));
   cam.position.copy(cp); cam.up.copy(up); cam.lookAt(tp); cam.fov = s.fov; cam.near = 0.05; cam.far = 2500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();

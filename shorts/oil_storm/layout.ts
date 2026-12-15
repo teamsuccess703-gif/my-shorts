@@ -67,6 +67,12 @@ export const decorCam = (F: number): Shot => {
   return { pos: [-5.2 + 0.6 * k, 2.35, 1.75], target: [2.8, 1.3, -0.35], fov: 78, roll: 1.5 * Math.sin(F / 45) };
 };
 
+/** the cast line-up: camera at chest height (0.6-0.75 × the character's height, look_and_light §3), a slow push */
+export const castCam = (F: number): Shot => {
+  const k = Math.min(1, F / STORM_FRAMES);
+  return { pos: [-5.3 + 0.5 * k, 1.12, 0.45], target: [-2.0, 0.92, 0.25], fov: 72, roll: 1.2 * Math.sin(F / 45) };
+};
+
 // ---------- the camera: ONE continuous move, mounted on the ship (it pitches and rolls with the deck) ----------
 export type Shot = { pos: [number, number, number]; target: [number, number, number]; fov: number; roll: number };
 const lerp3 = (a: number[], b: number[], t: number) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t] as [number, number, number];

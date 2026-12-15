@@ -4,13 +4,13 @@ import type { Pose3, V3 } from "../../kit/character/skeleton";
 import { blinkAt } from "../../kit/character/motion";
 import { stance } from "./acting";
 import { COOK, BOSUN, SAILOR_A, SAILOR_B, type CastMember } from "./cast";
-import { decorCam, m2D } from "./layout";
+import { castCam, m2D } from "./layout";
 
-const CAM = decorCam(0).pos.map(m2D) as V3;
+const CAM = castCam(0).pos.map(m2D) as V3;
 const towards = (p: [number, number], q: [number, number]) => Math.atan2(q[0] - p[0], q[1] - p[1]);
 /** deck marks (m): a loose row 2.6-3.4 m in front of the camera, the cook in the middle */
 const MARKS: { m: CastMember; at: [number, number]; w: 1 | -1 }[] = [
-  { m: SAILOR_A, at: [-1.75, -1.35], w: -1 }, { m: BOSUN, at: [-2.15, -0.6], w: 1 }, { m: COOK, at: [-2.3, 0.15], w: -1 }, { m: SAILOR_B, at: [-1.85, 1.35], w: 1 },
+  { m: SAILOR_A, at: [-1.6, -0.95], w: -1 }, { m: BOSUN, at: [-2.2, -0.35], w: 1 }, { m: COOK, at: [-2.45, 0.28], w: -1 }, { m: SAILOR_B, at: [-1.75, 1.15], w: 1 },
 ];
 
 /** a blink every ~3.5 s (frames), shifted per character */
