@@ -61,9 +61,9 @@ export const shotAt = (F: number) => SHOTS.find((s) => F >= s.f0 && F < s.f1) ??
 
 // ---------- helpers ----------
 const wordF = (i: number) => WORDS_FR[i].f0;
-/** body heading that turns the face to the camera at q. Measured on the first block render: atan2 towards the camera showed the BACK
- *  of the heads in this set (the example's camera sits on the other side), so the heading is flipped by π */
-const towards = (p: [number, number], q: [number, number]) => Math.atan2(q[0] - p[0], q[1] - p[1]) + Math.PI;
+/** body heading that turns the face to the camera at q. NB (kit build.ts): pose.head.turn is the head's ABSOLUTE heading, not an offset:
+ *  every head turn below is written as turn + offset */
+const towards = (p: [number, number], q: [number, number]) => Math.atan2(q[0] - p[0], q[1] - p[1]);
 const D2 = (p: [number, number]): [number, number] => [m2D(p[0]), m2D(p[1])];
 const D3 = (p: V3): V3 => [m2D(p[0]), m2D(p[1]), m2D(p[2])];
 const camD = (s: Shot) => [m2D(s.pos[0]), m2D(s.pos[2])] as [number, number];
@@ -95,7 +95,7 @@ const cookPose = (F: number, s: Shot): Pose3 => {
   if (F >= 307 && F < 344) face = F_PROUD;               // the trophy
   const shake = F >= 278 && F < 296 ? 0.22 * Math.sin((F - 278) * 0.9) : 0;
   const handRAt: V3 | undefined = pouring ? D3(POUR_HAND) : F >= 302 && F < 344 ? D3([0.55, mix(0.75, 1.55, lift), 1.55]) : undefined;
-  return stance({ at, turn, weight: -1, open: 0.08, lean: [0.0, pouring ? 0.05 : 0], head: { turn: shake, tilt: pouring ? -0.06 : 0.03, dy: 0 },
+  return stance({ at, turn, weight: -1, open: 0.08, lean: [0.0, pouring ? 0.05 : 0], head: { turn: turn + shake, tilt: pouring ? -0.06 : 0.03, dy: 0 },
     handR: [0.5, 0.02, 0.1], handL: [-0.42, 0.22, 0.12], handRAt, face: { ...face, blink: blinkAt(F, BL) } });
 };
 
@@ -110,7 +110,7 @@ const bosunPose = (F: number, s: Shot): Pose3 => {
   // shouting: both hands cupped by the mouth
   const cup = shouting ? ramp(F, 430, 434) : 0;
   return stance({ at, turn, weight: 1, open: 0.12, lean: [0, laughing ? -0.06 - bob : 0], bend: laughing ? [0.0, 0.04] : undefined,
-    head: { turn: 0, tilt: laughing ? -0.08 - bob : 0.04 * cup, dy: laughing ? bob * 0.3 : 0 },
+    head: { turn, tilt: laughing ? -0.08 - bob : 0.04 * cup, dy: laughing ? bob * 0.3 : 0 },
     handR: [mix(0.5, 0.2, cup), mix(0.05, 1.05, cup), mix(0.12, 0.35, cup)], handL: [mix(-0.5, -0.2, cup), mix(0.05, 1.05, cup), mix(0.12, 0.35, cup)],
     face: { ...face, blink: laughing || shouting ? 0 : blinkAt(F, BL.map((b) => b + 31)) } });
 };
@@ -125,7 +125,7 @@ const sailorPose = (who: "sailorA" | "sailorB", F: number, s: Shot): Pose3 => {
   let face: Face = m.face;
   if (hit > 0.2) face = F_O;
   if (laughB) face = F_LAUGH(Math.floor((F - 364) / 6) + 1);
-  return stance({ at, turn, weight: who === "sailorA" ? 1 : -1, open: 0.1, lean: [0.18 * hit, -0.12 * hit], head: { turn: 0, tilt: -0.1 * hit, dy: 0 },
+  return stance({ at, turn, weight: who === "sailorA" ? 1 : -1, open: 0.1, lean: [0.18 * hit, -0.12 * hit], head: { turn, tilt: -0.1 * hit, dy: 0 },
     handR: [mix(0.5, 0.45, offer), mix(0.02, 0.45, offer) + 0.3 * hit, mix(0.1, 0.55, offer)], handL: [-0.5, 0.02 + 0.35 * hit, 0.1],
     face: { ...face, blink: hit > 0.2 ? 0 : blinkAt(F, BL.map((b) => b + (who === "sailorA" ? 13 : 57))) } });
 };

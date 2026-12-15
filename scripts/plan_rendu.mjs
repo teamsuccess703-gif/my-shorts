@@ -6,7 +6,7 @@ import fs from "node:fs";
 import { bundle } from "@remotion/bundler";
 import { selectComposition } from "@remotion/renderer";
 
-const [entry, id, nArg, range] = process.argv.slice(2);
+const [entry, id, nArg, range, stills] = process.argv.slice(2);
 const WARMUP = 5; // images rendues en trop au début de chaque morceau, puis jetées (lumière des premiers onglets)
 
 const serveUrl = await bundle({ entryPoint: path.resolve(entry) });
@@ -29,7 +29,10 @@ const n = Math.max(1, Math.min(parseInt(nArg, 10) || 1, count));
 const size = Math.ceil(count / n);
 
 const parts = [];
-for (let i = 0; i * size < count; i++) {
+// still mode: one part per listed frame (rendered with its 5 warm-up frames, all in parallel); the result is a short video, one frame per still
+const list = (stills ?? "").split(/[ ,;]+/).map((s) => parseInt(s, 10)).filter((f) => Number.isFinite(f) && f >= 0 && f < comp.durationInFrames);
+if (list.length) list.forEach((f, i) => { const from = Math.max(0, f - WARMUP); parts.push({ i: String(i).padStart(3, "0"), from, to: f, drop: f - from }); });
+else for (let i = 0; i * size < count; i++) {
   const start = first + i * size;
   const end = Math.min(last, start + size - 1);
   const from = Math.max(0, start - WARMUP);

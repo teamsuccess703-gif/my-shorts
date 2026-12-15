@@ -30,6 +30,10 @@ on:
         description: "Plage d'images (ex. 0-9 pour mesurer le temps). Vide = toute la vidéo"
         default: ""
         required: false
+      images:
+        description: "Images fixes à vérifier, ex. 5,55,100 (une par serveur, en parallèle). Vide = vidéo normale"
+        default: ""
+        required: false
 
 jobs:
   plan:
@@ -57,7 +61,7 @@ jobs:
       - run: npx remotion browser ensure
       - name: Découper en morceaux
         id: plan
-        run: node scripts/plan_rendu.mjs "${{ inputs.entry }}" "${{ inputs.composition }}" "${{ inputs.morceaux }}" "${{ inputs.frames }}"
+        run: node scripts/plan_rendu.mjs "${{ inputs.entry }}" "${{ inputs.composition }}" "${{ inputs.morceaux }}" "${{ inputs.frames }}" "${{ inputs.images }}"
 
   render:
     needs: plan
