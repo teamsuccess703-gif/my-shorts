@@ -14,7 +14,7 @@ export const MARK = { cook: [0.55, 1.72] as [number, number], bosun: [2.15, 0.55
 export const POUR_HAND: V3 = [0.62, 1.02, 2.3];
 
 // ---------- the cut list ----------
-export type Place = "deck" | "outside" | "pipe";
+export type Place = "deck" | "outside" | "pipe" | "mech";
 export type ShotDef = { id: string; f0: number; f1: number; place: Place; cam: (F: number) => Shot; cast: (keyof typeof MARK)[] };
 const L3 = (a: V3, b: V3, t: number): V3 => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
 /** camera that eases from key A to key B over the shot (never still), with a small roll */
@@ -54,8 +54,62 @@ export const SHOTS: ShotDef[] = [
   // 6 · "Verse-lui de la soupe aussi, le cuistot !": close on the bosun shouting, hands cupped
   { id: "6", f0: 430, f1: 486, place: "deck", cast: ["bosun", "sailorB"],
     cam: move(430, 486, { p: [3.35, 1.0, -0.35], t: [2.15, 1.35, 0.5], fov: 84 }, { p: [3.05, 1.02, -0.15], t: [2.15, 1.38, 0.5], fov: 82 }) },
+  // 7 · "Alors le cuisinier verse quand même, un mince fil doré": medium on the cook pouring again
+  { id: "7a", f0: 486, f1: 552, place: "deck", cast: ["cook"],
+    cam: move(486, 552, { p: [2.5, 1.1, 0.6], t: [0.6, 1.0, 1.9], fov: 86 }, { p: [2.0, 1.02, 0.95], t: [0.6, 0.95, 2.0], fov: 84 }) },
+  // 7 · "par-dessus bord, goutte après goutte": macro down the golden thread to the sea
+  { id: "7b", f0: 552, f1: 626, place: "deck", cast: ["cook"],
+    cam: move(552, 626, { p: [1.2, 1.2, 1.65], t: [0.62, 0.45, 2.4], fov: 96 }, { p: [1.12, 1.08, 1.72], t: [0.62, 0.2, 2.45], fov: 94 }) },
+  // 8 · "Puis il éventre trois vieux sacs de farine": a puff of flour, the deckhand gapes
+  { id: "8a", f0: 626, f1: 713, place: "deck", cast: ["cook", "sailorA"],
+    cam: move(626, 713, { p: [1.9, 1.05, -0.2], t: [0.4, 1.0, 1.5], fov: 86 }, { p: [1.7, 1.05, 0.05], t: [0.4, 1.02, 1.55], fov: 84 }) },
+  // 8 · "les remplit d'huile et les accroche à la proue": the three sacks swing under the bowsprit, dripping
+  { id: "8b", f0: 713, f1: 776, place: "deck", cast: [],
+    cam: move(713, 776, { p: [6.6, 1.7, 4.2], t: [8.8, 0.9, 0], fov: 80 }, { p: [6.9, 1.6, 3.8], t: [8.9, 0.85, 0], fov: 78 }) },
+  // 9 · "Il ne se passe rien.": the little ship, still in the storm
+  { id: "9", f0: 776, f1: 807, place: "outside", cast: ["cook"],
+    cam: move(776, 807, { p: [15, 6.5, 16], t: [0, 2, 0], fov: 74 }, { p: [14, 6.2, 15], t: [0, 2, 0.3], fov: 74 }, 2.5) },
+  // 10 · "Le navire roule, la lanterne valse": the lantern swings in front of the cook
+  { id: "10a", f0: 807, f1: 869, place: "deck", cast: ["cook"],
+    cam: move(807, 869, { p: [2.2, 1.25, 0.2], t: [0.2, 1.05, 2.0], fov: 88 }, { p: [2.0, 1.2, 0.4], t: [0.2, 1.0, 2.05], fov: 86 }, 3.5) },
+  // 10 · "et le bosco se moque encore et toujours de lui": the bosun laughs again
+  { id: "10b", f0: 869, f1: 938, place: "deck", cast: ["bosun", "sailorB"],
+    cam: move(869, 938, { p: [3.75, 0.55, -0.6], t: [2.15, 1.15, 0.5], fov: 88 }, { p: [3.45, 0.6, -0.35], t: [2.15, 1.2, 0.5], fov: 86 }) },
+  // 11 · "Puis une vague noire se dresse derrière eux": wide, the black wave rises behind the ship
+  { id: "11a", f0: 938, f1: 989, place: "outside", cast: ["cook", "bosun", "sailorA", "sailorB"],
+    cam: move(938, 989, { p: [6, 2.6, 26], t: [0, 7, -30], fov: 80 }, { p: [5, 2.4, 22], t: [0, 8, -30], fov: 80 }, 2) },
+  // 11 · "plus haute que le mât": low on the deck, the bosun still laughing, the wall above the mast behind him
+  { id: "11b", f0: 989, f1: 1023, place: "deck", cast: ["bosun", "sailorB"],
+    cam: move(989, 1023, { p: [3.7, 0.7, 2.0], t: [1.0, 5.5, -14], fov: 98 }, { p: [3.6, 0.65, 2.1], t: [1.0, 6.5, -14], fov: 98 }) },
+  // 12 · "Tout le monde se fige": wide on the deck, all four frozen
+  { id: "12a", f0: 1023, f1: 1058, place: "deck", cast: ["cook", "bosun", "sailorA", "sailorB"],
+    cam: move(1023, 1058, { p: [4.4, 0.75, -1.2], t: [1.0, 1.15, 1.0], fov: 96 }, { p: [4.3, 0.75, -1.1], t: [1.0, 1.15, 1.0], fov: 95 }, 0.5) },
+  // 12 · "et même le bosco arrête enfin de rire": close on the bosun, the laugh dies on "arrête"
+  { id: "12b", f0: 1058, f1: 1116, place: "deck", cast: ["bosun"],
+    cam: move(1058, 1116, { p: [3.3, 1.0, -0.3], t: [2.15, 1.35, 0.5], fov: 84 }, { p: [2.95, 1.02, -0.1], t: [2.15, 1.38, 0.5], fov: 80 }) },
+  // 13 · "Mais comment de l'huile pourrait arrêter ça ?": the cook looks at his little can
+  { id: "13", f0: 1116, f1: 1179, place: "deck", cast: ["cook"],
+    cam: move(1116, 1179, { p: [1.45, 1.05, 0.85], t: [0.55, 1.1, 1.7], fov: 98 }, { p: [1.3, 1.05, 1.0], t: [0.55, 1.1, 1.7], fov: 94 }) },
+  // 14-17 · the explanation: high above the golden slick, the diagram drawn over it (OilStorm.tsx: Mechanism)
+  { id: "mech", f0: 1179, f1: 1677, place: "mech", cast: ["cook"],
+    cam: move(1179, 1677, { p: [5, 9, 13], t: [2, -1, 5], fov: 72 }, { p: [3.5, 7, 9.5], t: [2, -1, 5], fov: 72 }, 1) },
+  // 18 · "Alors la vague géante arrive sans un bruit": wide, the smooth hump comes at the ship
+  { id: "18a", f0: 1677, f1: 1746, place: "outside", cast: ["cook", "bosun", "sailorA", "sailorB"],
+    cam: move(1677, 1746, { p: [20, 5, 30], t: [0, 4, -8], fov: 78 }, { p: [18, 5, 27], t: [0, 4, -6], fov: 78 }, 1.5) },
+  // 18 · "et roule sous eux comme un chat sous une couverture": the ship is lifted over the hump and set down again
+  { id: "18b", f0: 1746, f1: 1817, place: "outside", cast: ["cook", "bosun", "sailorA", "sailorB"],
+    cam: move(1746, 1817, { p: [24, 3, 20], t: [0, 3, 0], fov: 76 }, { p: [22, 3, 18], t: [0, 3, 0], fov: 76 }, 1) },
+  // 19 · "Pas une seule vague ne se brise sur le pont.": the deck, all four relieved
+  { id: "19", f0: 1817, f1: 1874, place: "deck", cast: ["cook", "bosun", "sailorA", "sailorB"],
+    cam: move(1817, 1874, { p: [3.9, 1.25, -0.6], t: [0.8, 1.0, 1.0], fov: 90 }, { p: [3.6, 1.2, -0.4], t: [0.8, 1.0, 1.0], fov: 88 }) },
+  // 20 · "Aujourd'hui, c'est le bosco qui cuisine": the bosun, the can in his hand
+  { id: "20a", f0: 1874, f1: 1955, place: "deck", cast: ["bosun", "cook"],
+    cam: move(1874, 1955, { p: [3.35, 1.0, -0.35], t: [2.15, 1.3, 0.5], fov: 84 }, { p: [3.1, 1.0, -0.2], t: [2.15, 1.3, 0.5], fov: 82 }) },
+  // 20 · "il astique un petit bidon d'huile de lampe": macro on the can being polished (loops back to the can of f0)
+  { id: "20b", f0: 1955, f1: 2030, place: "deck", cast: ["bosun"],
+    cam: move(1955, 2030, { p: [3.0, 1.15, -0.1], t: [2.3, 0.95, 0.6], fov: 92 }, { p: [2.85, 1.1, 0.0], t: [2.3, 0.95, 0.62], fov: 90 }) },
 ];
-/** frames rendered so far (block 1 = sentences 1-6) */
+/** frames of block 1 (sentences 1-6) */
 export const BLOCK1_END = 486;
 export const shotAt = (F: number) => SHOTS.find((s) => F >= s.f0 && F < s.f1) ?? SHOTS[SHOTS.length - 1];
 
@@ -85,34 +139,51 @@ export type Act = { id: string; style: CastMember["style"]; pose: Pose3 };
 /** the oil can: held (in the cook's hand, tilt 0 = upright, ~1.9 = pouring) or hidden */
 export type CanState = { at: V3; tilt: number; yaw: number; pour: number } | null;
 
+const IN = (F: number, a: number, b: number) => F >= a && F < b;
+/** everyone freezes on "fige" (12) until the explanation starts (14) */
+const FROZEN = (F: number) => IN(F, 1042, 1179);
+
 const cookPose = (F: number, s: Shot): Pose3 => {
   const at = D2(MARK.cook), turn = towards(at, camD(s));
-  const pouring = F < 123;   // sentence 1: pouring over the rail
+  const pouring = F < 123 || IN(F, 486, 626);   // sentences 1 and 7: pouring over the rail
   const lift = ramp(F, wordF(WORDS_FR.findIndex((w) => w.f0 >= 307)) - 3, wordF(WORDS_FR.findIndex((w) => w.f0 >= 307)) + 3);  // "saisit" (4)
+  const rip = IN(F, 626, 713) ? ramp(F, 632, 638) : 0;   // "éventre": both fists up, the flour bursts
   let face = F_SMUG;
-  if (F >= 166 && F < 248) face = F_SHY;                 // "cuisinier": a bit embarrassed
-  if (F >= 278 && F < 302) face = F_NO;                  // "pas": no rope for me
-  if (F >= 307 && F < 344) face = F_PROUD;               // the trophy
-  const shake = F >= 278 && F < 296 ? 0.22 * Math.sin((F - 278) * 0.9) : 0;
-  const handRAt: V3 | undefined = pouring ? D3(POUR_HAND) : F >= 302 && F < 344 ? D3([0.55, mix(0.75, 1.55, lift), 1.55]) : undefined;
-  return stance({ at, turn, weight: -1, open: 0.08, lean: [0.0, pouring ? 0.05 : 0], head: { turn: turn + shake, tilt: pouring ? -0.06 : 0.03, dy: 0 },
-    handR: [0.5, 0.02, 0.1], handL: [-0.42, 0.22, 0.12], handRAt, face: { ...face, blink: blinkAt(F, BL) } });
+  if (IN(F, 166, 248)) face = F_SHY;                 // "cuisinier": a bit embarrassed
+  if (IN(F, 278, 302)) face = F_NO;                  // "pas": no rope for me
+  if (IN(F, 307, 344) || IN(F, 1817, 1874)) face = F_PROUD;   // the trophy; nothing broke on the deck
+  if (FROZEN(F)) face = IN(F, 1116, 1179) ? F_SHY : F_O;      // frozen, then unsure, looking at his little can
+  const shake = IN(F, 278, 296) ? 0.22 * Math.sin((F - 278) * 0.9) : 0;
+  const handRAt: V3 | undefined = pouring ? D3(POUR_HAND) : IN(F, 302, 344) ? D3([0.55, mix(0.75, 1.55, lift), 1.55]) : IN(F, 1116, 1179) ? D3([0.62, 1.0, 1.5]) : undefined;
+  const fr = FROZEN(F) && !IN(F, 1116, 1179) ? 1 : 0;
+  return stance({ at, turn, weight: -1, open: 0.08, lean: [0.0, pouring ? 0.05 : -0.04 * fr], head: { turn: turn + shake, tilt: pouring ? -0.06 : IN(F, 1116, 1179) ? -0.14 : 0.03, dy: 0 },
+    handR: [mix(0.5, 0.4, rip), mix(0.02, 0.75, rip) + 0.3 * fr, mix(0.1, 0.4, rip)], handL: [mix(-0.42, -0.4, rip), mix(0.22, 0.75, rip) + 0.3 * fr, mix(0.12, 0.4, rip)], handRAt,
+    face: { ...face, blink: fr ? 0 : blinkAt(F, BL) } });
 };
 
 const bosunPose = (F: number, s: Shot): Pose3 => {
   const at = D2(MARK.bosun), turn = towards(at, camD(s));
-  const laughing = F >= 361 && F < 430, shouting = F >= 430 && F < 486;
-  const lk = Math.floor((F - 361) / 6);   // laugh: 3 poses of ~6 f
-  let face: Face = F >= 344 ? F_GRIN : F_GRIN;
+  // he laughs at the cook (5), mocks him again (10) and keeps laughing with the wave behind him until "arrête" (12); relieved laugh (19)
+  const STOP = WORDS_FR.find((w) => w.t.startsWith("arr") && w.f0 > 1070)!.f0;
+  const laughing = IN(F, 361, 430) || IN(F, 876, STOP) || IN(F, 1830, 1874), shouting = IN(F, 430, 486), frozen = IN(F, STOP, 1179);
+  const lk = Math.floor(F / 6);   // laugh: 3 poses of ~6 f
+  let face: Face = F_GRIN;
   if (laughing) face = F_LAUGH(lk);
+  if (frozen) face = F_O;
   if (shouting) { const t = talk(F, BOSUN_LINE); face = t.talking ? { ...F_GRIN, eyes: "moon", lid: 0.35, mouth: "talk", talk: t.mouth, brows: { ang: 0.22, height: 0.06 } } : { ...F_GRIN, eyes: "moon", lid: 0.35 }; }
   const bob = laughing ? [0, 0.06, 0.02][lk % 3] : 0;
   // shouting: both hands cupped by the mouth
   const cup = shouting ? ramp(F, 430, 434) : 0;
-  return stance({ at, turn, weight: 1, open: 0.12, lean: [0, laughing ? -0.06 - bob : 0], bend: laughing ? [0.0, 0.04] : undefined,
-    head: { turn, tilt: laughing ? -0.08 - bob : 0.04 * cup, dy: laughing ? bob * 0.3 : 0 },
+  // the ending: he holds the can in front of him (right hand) and rubs it with the left from "astique"
+  const holds = F >= 1874, rub = F >= 1958 ? Math.sin(F * 0.55) : 0;
+  const fx = Math.sin(turn), fz = Math.cos(turn), sx = Math.cos(turn), sz = -Math.sin(turn);
+  const canHand: V3 = [at[0] + m2D(0.3) * fx + m2D(0.05) * sx, m2D(0.95), at[1] + m2D(0.3) * fz + m2D(0.05) * sz];
+  const rubHand: V3 = [canHand[0] - m2D(0.09 + 0.04 * rub) * sx + m2D(0.04) * fx, canHand[1] + m2D(0.12 + 0.03 * rub), canHand[2] - m2D(0.09 + 0.04 * rub) * sz + m2D(0.04) * fz];
+  return stance({ at, turn, weight: 1, open: 0.12, lean: [0, laughing ? -0.06 - bob : frozen ? 0.05 : 0], bend: laughing ? [0.0, 0.04] : undefined,
+    head: { turn, tilt: laughing ? -0.08 - bob : holds ? 0.1 : 0.04 * cup, dy: laughing ? bob * 0.3 : 0 },
     handR: [mix(0.5, 0.2, cup), mix(0.05, 1.05, cup), mix(0.12, 0.35, cup)], handL: [mix(-0.5, -0.2, cup), mix(0.05, 1.05, cup), mix(0.12, 0.35, cup)],
-    face: { ...face, blink: laughing || shouting ? 0 : blinkAt(F, BL.map((b) => b + 31)) } });
+    handRAt: holds ? canHand : undefined, handLAt: F >= 1958 ? rubHand : undefined,
+    face: { ...face, blink: laughing || shouting || frozen ? 0 : blinkAt(F, BL.map((b) => b + 31)) } });
 };
 
 /** the "wall of water" hits at "murs" (sentence 2): the deckhands stagger, one after the other (+0, +3 f) */
@@ -121,9 +192,9 @@ const sailorPose = (who: "sailorA" | "sailorB", F: number, s: Shot): Pose3 => {
   const m = who === "sailorA" ? SAILOR_A : SAILOR_B, at = D2(MARK[who]), turn = towards(at, camD(s));
   const lag = who === "sailorA" ? 0 : 3, hit = ramp(F, WALL_F + lag, WALL_F + lag + 4) * (1 - ramp(F, WALL_F + lag + 20, WALL_F + lag + 30));
   const offer = who === "sailorA" && F >= 248 && F < 302 ? ramp(F, 250, 255) : 0;   // holds out the rope coil
-  const laughB = who === "sailorB" && F >= 364 && F < 486;
+  const laughB = (who === "sailorB" && (IN(F, 364, 486) || IN(F, 880, 1042))) || IN(F, 1834, 1874);
   let face: Face = m.face;
-  if (hit > 0.2) face = F_O;
+  if (hit > 0.2 || FROZEN(F)) face = F_O;
   if (laughB) face = F_LAUGH(Math.floor((F - 364) / 6) + 1);
   return stance({ at, turn, weight: who === "sailorA" ? 1 : -1, open: 0.1, lean: [0.18 * hit, -0.12 * hit], head: { turn, tilt: -0.1 * hit, dy: 0 },
     handR: [mix(0.5, 0.45, offer), mix(0.02, 0.45, offer) + 0.3 * hit, mix(0.1, 0.55, offer)], handL: [-0.5, 0.02 + 0.35 * hit, 0.1],
@@ -134,13 +205,43 @@ const STYLE = { cook: COOK.style, bosun: BOSUN.style, sailorA: SAILOR_A.style, s
 export const actsAt = (F: number, s: Shot, cast: ShotDef["cast"]): Act[] => cast.map((id) => ({ id, style: STYLE[id],
   pose: id === "cook" ? cookPose(F, s) : id === "bosun" ? bosunPose(F, s) : sailorPose(id, F, s) }));
 
-/** the can follows the cook's right hand (contact by construction): pouring until f123, held up as a trophy in shot 4, else on the deck */
-export const canAt = (F: number, cookHandR: V3 | null): CanState => {
+/** the can follows the right hand of whoever holds it (contact by construction): the cook pours (1, 7), lifts it (4), looks at it (13); the bosun polishes it (20) */
+export const canAt = (F: number, cookHandR: V3 | null, bosunHandR: V3 | null = null): CanState => {
+  if (F >= 1874) return bosunHandR ? { at: bosunHandR, tilt: 0.15 * Math.sin(F * 0.55) * (F >= 1958 ? 1 : 0), yaw: 2.2, pour: 0 } : null;
   if (!cookHandR) return null;
-  if (F < 123) return { at: cookHandR, tilt: 1.95 + 0.08 * Math.sin(F / 9), yaw: -Math.PI / 2, pour: 1 };
-  if (F >= 302 && F < 344) return { at: cookHandR, tilt: 0, yaw: 2.6, pour: 0 };
+  if (F < 123 || IN(F, 486, 626)) return { at: cookHandR, tilt: 1.95 + 0.08 * Math.sin(F / 9), yaw: -Math.PI / 2, pour: 1 };
+  if (IN(F, 302, 344) || IN(F, 1116, 1179)) return { at: cookHandR, tilt: 0, yaw: 2.6, pour: 0 };
   return null;
 };
+/** the flour bursts out of the sack on "éventre" (8) */
+export const flourAt = (F: number) => (F < 634 || F > 672 ? -1 : (F - 634) / 38);
+/** the 3 oil sacks hang at the bow from "accroche" (8) on, and drip */
+export const sacksOn = (F: number) => F >= 743;
+
+// ---------- the sea's story: the giant wave, the golden slick, the calm ----------
+export const WAVE_H = 17;   // taller than the mast (11.5 m above the deck)
+/** world z of the wave's crest, its height and its curl (it travels towards +z, from port to starboard, under the ship) */
+export const waveAt = (F: number) => {
+  const H = WAVE_H * ramp(F, 940, 1012) * (1 - 0.35 * ramp(F, 1790, 1860));
+  const Z = F < 1690 ? mix(-72, -62, ramp(F, 938, 1677)) : mix(-62, 60, ramp(F, 1690, 1825));
+  const curl = 1 - ramp(F, 1559, 1654);   // the explanation's last sentence: the crest stays smooth
+  return { H, Z, curl, on: F >= 938 };
+};
+/** how high the hump under the ship lifts it (m): the wave's profile at world z = 0 (same shape as storm.ts giantWave) */
+export const liftAt = (F: number) => {
+  const w = waveAt(F); if (!w.on || F < 1690) return 0;
+  const depth = 30, front = depth * 0.7 * (1 - 0.8 * w.curl), z = 0;
+  let y = 0;
+  if (z <= w.Z && z >= w.Z - depth) { const q = 1 - (w.Z - z) / depth; y = w.H * Math.pow(Math.sin((q * Math.PI) / 2), 1.4); }
+  else if (z > w.Z && z <= w.Z + front) { const q = (z - w.Z) / front; y = w.H * Math.pow(Math.cos((q * Math.PI) / 2), 1.3); }
+  return Math.max(0, y - 1.6) * 0.92;
+};
+/** radius (m) of the golden slick on the starboard side: born with the first drops, wide when the wave comes */
+export const slickAt = (F: number) => (F < 500 ? 0 : F < 1179 ? mix(1.5, 22, ramp(F, 500, 1179)) : mix(22, 90, ramp(F, 1179, 1700)));
+/** 0 = storm swell, 1 = calm: the sea lies down after the wave has passed */
+export const calmAt = (F: number) => ramp(F, 1760, 1900);
+/** the light: storm, then a clear moonlit night for the ending */
+export const hourAt = (F: number) => ({ a: "storm" as const, b: "night" as const, k: ramp(F, 1850, 1935) });
 /** the pipe in shot 5b: falls from above the rail into the foam (free fall, spinning), splashes on "l'écume" */
 export const PIPE_FALL = { f0: 392, from: [2.45, 1.35, 2.9] as V3, splashF: WORDS_FR.find((w) => w.t.startsWith("l'") && w.f0 > 400)!.f0 };
 export const pipeAt = (F: number): { at: V3; rot: number; splash: number } | null => {

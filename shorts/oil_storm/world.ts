@@ -16,6 +16,8 @@ import { BARREL, D_SCALE, STORM_WAVES, OIL_CAN, SACKS, BOWSPRIT_DIR, MOON_DIR, f
 import { makeRain, makeStormSky, oilCan, flourSack } from "./storm";
 
 export type HourMix = { a: Hour; b?: Hour; k?: number };
+/** the storm amplitudes as built (the Sea keeps a reference to STORM_WAVES, which float() scales) */
+const BASE_AMP = STORM_WAVES.map((w) => w.amp);
 export type World = ReturnType<typeof mountWorld>;
 
 /** storm = the oil_storm set: storm swell, rain, lightning, swinging lanterns, the oil can and the 3 flour sacks at the bow */
@@ -53,12 +55,15 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, o: { sto
   const isNight = (x?: Hour) => x === "night" || x === "storm";
   const nightOf = (h: HourMix) => (isNight(h.a) ? 1 - (h.k ?? 0) : 0) + (isNight(h.b) ? (h.k ?? 0) : 0);
 
-  return { root, L, sea, ship, chars, barrel,
+  return { root, L, sea, ship, chars, barrel, sacks, rain,
     load: async () => { await L.load(skyUrls(staticFile)); await texturesReady(); },
     /** 1) the ship rides the waves at frame F (call it BEFORE placing a camera that is mounted on the ship) */
-    float: (F: number) => {
+    float: (F: number, lift = 0, calm = 0) => {
+      if (o.storm) { // calm 0 = storm swell, 1 = almost flat (the ending): scales the 4 waves of the mesh and of sea.height
+        const W = (sea as unknown as { waves: { amp: number }[] }).waves, U = sea.mat.uniforms.uWave.value as THREE.Vector4[];
+        W.forEach((w, i) => { w.amp = BASE_AMP[i] * (1 - 0.85 * calm); U[i].z = w.amp; }); }
       const t = 3 + F / 30, f = sea.floatHull(0, 0, 0, SLOOP.length, SLOOP.beam, t);
-      ship.g.position.set(0, f.y - 0.05, 0); ship.g.rotation.set(f.rx, 0, f.rz, "YXZ"); root.updateMatrixWorld(true);
+      ship.g.position.set(0, f.y - 0.05 + lift, 0); ship.g.rotation.set(f.rx, 0, f.rz, "YXZ"); root.updateMatrixWorld(true);
     },
     /** 2) everything that depends on the camera and the light: shadow frame, sea, sails, lanterns, ink colour. Returns the light mix (e.character for the characters) */
     update: (F: number, cam: THREE.PerspectiveCamera, h: HourMix) => {
@@ -75,7 +80,9 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, o: { sto
         // lightning: the whole sky lights up for a few frames (the sky is the visible source)
         const fl = flashAt(F); gl.toneMappingExposure = 1 + 0.55 * fl;
         L.light.sky.intensity += 2.2 * fl; const f = scene.fog as THREE.Fog; f.color.lerp(new THREE.Color("#c8d8ff"), 0.6 * fl);
-        rain!.mat.opacity = 0.38 + 0.4 * fl; sky!.update(t, cam, fl);
+        // the rain fades out with the storm (storm → night mix at the ending)
+        const wet = (h.a === "storm" ? 1 - (h.b && h.b !== "storm" ? h.k ?? 0 : 0) : 0);
+        rain!.mat.opacity = (0.38 + 0.4 * fl) * wet; rain!.lines.visible = wet > 0.01; sky!.update(t, cam, fl);
       }
       return { ...e, night: kN };
     },

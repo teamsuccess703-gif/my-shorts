@@ -98,6 +98,45 @@ export const ropeCoil = () => { const g = new THREE.Group(); const m = mt("#c9a4
   for (let i = 0; i < 4; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.15 + 0.008 * i, 0.016, 8, 28), m); t.position.y = -0.15; t.rotation.y = i * 0.25; t.position.x = 0.01 * i; g.add(t); }
   return g; };
 
+/** THE GIANT WAVE: a long hump of water (length W along x) travelling towards local −z.
+ *  Local frame: the back slope rises from z = +depth, the crest is at z = 0, the front face falls towards −z.
+ *  set(H, curl, t): height (m) and curl (1 = steep front with a white lip thrown forward: it is about to break; 0 = a smooth round hump, the oiled wave) */
+export const giantWave = (W = 160, depth = 30) => {
+  const nu = 80, nv = 48, geo = new THREE.PlaneGeometry(1, 1, nu, nv), pos = geo.attributes.position, col = new Float32Array(pos.count * 3);
+  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.05, side: THREE.DoubleSide, fog: true });
+  const mesh = new THREE.Mesh(geo, m); mesh.frustumCulled = false;
+  const cBase = new THREE.Color("#0a2350"), cMid = new THREE.Color("#174f8e"), cTop = new THREE.Color("#4f9fd6"), cFoam = new THREE.Color("#f2f8ff"), c = new THREE.Color();
+  const CREST = 0.55;   // the share of rows on the back slope
+  const set = (H: number, curl: number, t: number) => {
+    const front = depth * 0.7 * (1 - 0.8 * curl);   // how far the front face reaches (short = steep)
+    for (let i = 0; i <= nv; i++) for (let j = 0; j <= nu; j++) {
+      const k = i * (nu + 1) + j, u = j / nu, v = i / nv;
+      const end = Math.pow(Math.sin(Math.PI * u), 0.5), ripple = 1 + 0.05 * Math.sin(u * 23 + t * 1.3) + 0.03 * Math.sin(u * 51 - t * 2), h = H * end * ripple;
+      let y: number, z: number, foam: number;
+      if (v <= CREST) { const q = v / CREST; y = h * Math.pow(Math.sin((q * Math.PI) / 2), 1.4); z = depth * (1 - q); foam = Math.max(0, (q - 0.93) / 0.07) * (0.35 + 0.65 * curl); }
+      else { const q = (v - CREST) / (1 - CREST);
+        y = h * Math.pow(Math.cos((q * Math.PI) / 2), 1.3 - 0.9 * curl); z = -front * q;
+        // the lip: thrown forward and curling down over the face
+        const lip = curl * Math.sin(Math.PI * Math.min(1, q / 0.4)) * (q < 0.4 ? 1 : 0); z -= 0.28 * h * lip; y -= 0.1 * h * lip * q / 0.4;
+        foam = curl * Math.max(0, 1 - q / 0.32) + (1 - curl) * Math.max(0, 1 - q / 0.06) * 0.35; }
+      pos.setXYZ(k, (u - 0.5) * W, y - 1.6, z);
+      const lv = Math.max(0, y) / Math.max(1, H);
+      c.copy(cBase).lerp(cMid, Math.min(1, lv * 1.8)).lerp(cTop, Math.max(0, (lv - 0.5) / 0.5) * 0.75).lerp(cFoam, Math.min(1, foam * (0.75 + 0.25 * Math.sin(u * 90 + v * 7))));
+      col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b;
+    }
+    pos.needsUpdate = true; (geo.attributes.color as THREE.BufferAttribute).needsUpdate = true; geo.computeVertexNormals(); geo.computeBoundingSphere();
+  };
+  set(10, 1, 0);
+  return Object.assign(mesh, { set });
+};
+
+/** THE OIL SLICK: a smooth golden sheen on the water that spreads from where the oil falls (radius set by the film) */
+export const oilSlick = () => {
+  const m = new THREE.MeshStandardMaterial({ color: "#d9b25a", roughness: 0.08, metalness: 0.55, transparent: true, opacity: 0.42, depthWrite: false, emissive: new THREE.Color("#3a2a08"), emissiveIntensity: 0.6 });
+  const d = new THREE.Mesh(new THREE.CircleGeometry(1, 48), m); d.rotation.x = -Math.PI / 2; d.renderOrder = 2; return d;
+};
+
 /** a painted SIGN texture: bold letters on a coloured ground (signs are emissive so the night light does not wash them out) */
 export const signTex = (text: string, o: { bg: string; fg: string; w?: number; h?: number; repeat?: number }) => {
   const W = o.w ?? 512, H = o.h ?? 160, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d")!;
