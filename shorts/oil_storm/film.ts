@@ -98,7 +98,7 @@ export const SHOTS: ShotDef[] = [
     cam: move(1677, 1746, { p: [28, 7, 38], t: [0, 5, -12], fov: 74 }, { p: [26, 7, 35], t: [0, 5, -10], fov: 74 }, 1.5) },
   // 18 · "et roule sous eux comme un chat sous une couverture": the ship is lifted over the hump and set down again
   { id: "18b", f0: 1746, f1: 1817, place: "outside", cast: ["cook", "bosun", "sailorA", "sailorB"],
-    cam: move(1746, 1817, { p: [44, 7, 34], t: [0, 6, 0], fov: 58 }, { p: [42, 7, 32], t: [0, 6, 0], fov: 58 }, 1) },
+    cam: move(1746, 1817, { p: [34, 9, -52], t: [0, 5, 0], fov: 58 }, { p: [32, 9, -49], t: [0, 5, 0], fov: 58 }, 1) },   // from behind the wave: it rolls away under the ship
   // 19 · "Pas une seule vague ne se brise sur le pont.": the deck, all four relieved
   { id: "19", f0: 1817, f1: 1874, place: "deck", cast: ["cook", "bosun", "sailorA", "sailorB"],
     cam: move(1817, 1874, { p: [3.9, 1.25, -0.6], t: [0.8, 1.0, 1.0], fov: 90 }, { p: [3.6, 1.2, -0.4], t: [0.8, 1.0, 1.0], fov: 88 }) },

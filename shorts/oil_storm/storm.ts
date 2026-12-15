@@ -104,9 +104,10 @@ export const ropeCoil = () => { const g = new THREE.Group(); const m = mt("#c9a4
 export const giantWave = (W = 160, depth = 30) => {
   const nu = 80, nv = 48, geo = new THREE.PlaneGeometry(1, 1, nu, nv), pos = geo.attributes.position, col = new Float32Array(pos.count * 3);
   geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.05, side: THREE.DoubleSide, fog: true });
+  // painted, unlit (the night light made it an unreadable black mass): the colours below are the colours on screen
+  const m = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: true });
   const mesh = new THREE.Mesh(geo, m); mesh.frustumCulled = false;
-  const cBase = new THREE.Color("#040c22"), cMid = new THREE.Color("#0c2650"), cTop = new THREE.Color("#2f6fae"), cFoam = new THREE.Color("#f2f8ff"), c = new THREE.Color();
+  const cBase = new THREE.Color("#081634"), cMid = new THREE.Color("#12305f"), cTop = new THREE.Color("#3f7fc0"), cFoam = new THREE.Color("#f2f8ff"), c = new THREE.Color();
   const CREST = 0.55;   // the share of rows on the back slope
   const set = (H: number, curl: number, t: number) => {
     const front = depth * 0.7 * (1 - 0.8 * curl);   // how far the front face reaches (short = steep)
