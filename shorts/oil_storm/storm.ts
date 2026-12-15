@@ -29,6 +29,40 @@ export const makeRain = (n = 2600, box = [26, 16, 26] as [number, number, number
     } };
 };
 
+/** soft cloud blob (white, alpha): a few overlapping round puffs with a flat-ish bottom */
+const cloudTex = (seed: number) => {
+  const c = document.createElement("canvas"); c.width = 512; c.height = 256; const g = c.getContext("2d")!;
+  for (let i = 0; i < 9; i++) { const x = 90 + hash(i, seed) * 330, y = 150 - hash(i, seed + 9) * 60, r = 50 + hash(i, seed + 3) * 60;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(255,255,255,0.95)"); gr.addColorStop(0.65, "rgba(255,255,255,0.75)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+};
+const discTex = () => { const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d")!;
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.42, "rgba(255,255,255,1)"); gr.addColorStop(0.5, "rgba(255,255,255,0.25)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+
+/** STORM SKY: the moon (disc + glow) and big dark clouds with moonlit edges racing across it. Follows the camera (always at the horizon distance) */
+export const makeStormSky = (moonDir: THREE.Vector3, n = 16) => {
+  const g = new THREE.Group(), dir = moonDir.clone().normalize();
+  const sp = (map: THREE.Texture, color: string, add = false) => { const m = new THREE.SpriteMaterial({ map, color, fog: false, depthWrite: false, transparent: true, toneMapped: !add, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending });
+    const s = new THREE.Sprite(m); s.frustumCulled = false; s.renderOrder = -7; g.add(s); return s; };
+  const glow = sp(discTex(), "#5a78d0", true), moon = sp(discTex(), "#f2f4ff", true);
+  const az0 = Math.atan2(dir.z, dir.x);
+  const clouds = Array.from({ length: n }, (_, i) => ({ s: sp(cloudTex(i + 1), "#33457e"), az: az0 + (hash(i, 21) - 0.5) * 2.4, el: 0.1 + hash(i, 22) * 0.5, size: 240 + hash(i, 23) * 260, v: 0.004 + hash(i, 24) * 0.004 }));
+  const R = 600, tmp = new THREE.Vector3(), cMoon = new THREE.Color("#9db2ee"), cDark = new THREE.Color("#2c3c74");
+  return { g,
+    update: (t: number, cam: THREE.Camera, flash: number) => {
+      moon.position.copy(cam.position).addScaledVector(dir, R); moon.scale.setScalar(34);
+      glow.position.copy(moon.position); glow.scale.setScalar(190); (glow.material as THREE.SpriteMaterial).opacity = 0.55;
+      for (const c of clouds) { const az = c.az + c.v * t, el = c.el;
+        tmp.set(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el));
+        c.s.position.copy(cam.position).addScaledVector(tmp, R * 0.97); c.s.scale.set(c.size, c.size * 0.5, 1);
+        // clouds near the moon get a moonlit (lighter) body; a flash lights them all
+        const near = Math.max(0, tmp.dot(dir)); const k = Math.min(1, Math.pow(near, 6) * 1.4 + 0.15);
+        (c.s.material as THREE.SpriteMaterial).color.copy(cDark).lerp(cMoon, k).lerp(new THREE.Color("#dfe8ff"), 0.7 * flash); }
+    } };
+};
+
 /** a painted SIGN texture: bold letters on a coloured ground (signs are emissive so the night light does not wash them out) */
 export const signTex = (text: string, o: { bg: string; fg: string; w?: number; h?: number; repeat?: number }) => {
   const W = o.w ?? 512, H = o.h ?? 160, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d")!;

@@ -44,8 +44,10 @@ export const DECKHAND_WORDS = [{ t: "Aye,", f0: 196, f1: 208 }, { t: "aye,", f0:
 export const STORM_FRAMES = 2030;
 /** storm swell (untested start, DECOR.md §2): higher and shorter than the calm groundswell; the ship pitches and rolls on it */
 export const STORM_WAVES = [
-  { ang: 0.25, len: 38, amp: 0.8, phase: 0 }, { ang: -0.6, len: 22, amp: 0.5, phase: 1.3 }, { ang: 1.1, len: 13, amp: 0.3, phase: 3.7 }, { ang: -1.35, len: 7, amp: 0.15, phase: 2.2 },
+  { ang: 0.25, len: 38, amp: 1.25, phase: 0 }, { ang: -0.6, len: 22, amp: 0.7, phase: 1.3 }, { ang: 1.1, len: 13, amp: 0.38, phase: 3.7 }, { ang: -1.35, len: 7, amp: 0.18, phase: 2.2 },
 ];
+/** the moon (storm preset key light direction, world) */
+export const MOON_DIR: [number, number, number] = [0.62, 0.5, -0.6];
 /** lightning: frames where a flash starts (f0 = the hook's thunder; f975 ≈ "dresse", the giant wave) */
 export const FLASHES = [0, 975];
 /** flash brightness at frame F: a double flicker over ~7 frames, 0 elsewhere */
@@ -54,8 +56,10 @@ export const flashAt = (F: number) => FLASHES.reduce((m, f0) => { const d = F - 
 export const lanternSwing = (t: number, i: number) => 0.32 * Math.sin(t * 1.9 + i * 1.3) + 0.08 * Math.sin(t * 4.3 + i);
 /** props on the deck (deck-local metres) */
 export const OIL_CAN = { at: [-2.55, 0.85] as [number, number], height: 0.26, radius: 0.085 };
-/** the 3 flour sacks hang outboard of the bow rail (x along the deck, side ±1 = starboard/port), from the rail top down */
-export const SACKS = [{ x: 5.6, side: 1 }, { x: 5.95, side: -1 }, { x: 6.25, side: 1 }];
+/** the 3 flour sacks hang from the bowsprit: distance along the spar from its heel (m) */
+export const SACKS = [{ d: 1.1 }, { d: 2.0 }, { d: 2.9 }];
+/** bowsprit axis (ship.ts: heel at bow + (−0.4, −0.1), tilted 0.33 rad up from horizontal… as a unit vector in ship x/y) */
+export const BOWSPRIT_DIR: [number, number] = [Math.sin(Math.PI / 2 - 0.33), Math.cos(Math.PI / 2 - 0.33)];
 export const SACK = { w: 0.42, h: 0.62, drop: 0.55 };
 /** the set still (stop 3): deck-local camera from the stern quarter, looking forward over the deck, the mast, the bow and the sea */
 export const decorCam = (F: number): Shot => {

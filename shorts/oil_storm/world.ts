@@ -12,8 +12,8 @@ import { applySiteLight, type Lamp } from "../../kit/character/paint";
 import { mountLights, skyUrls, type Hour, type Lights } from "./lights";
 import { buildShip, SLOOP } from "./ship";
 import { deckBarrel } from "./props";
-import { BARREL, D_SCALE, STORM_WAVES, OIL_CAN, SACKS, SACK, flashAt, lanternSwing } from "./layout";
-import { makeRain, oilCan, flourSack } from "./storm";
+import { BARREL, D_SCALE, STORM_WAVES, OIL_CAN, SACKS, BOWSPRIT_DIR, MOON_DIR, flashAt, lanternSwing } from "./layout";
+import { makeRain, makeStormSky, oilCan, flourSack } from "./storm";
 
 export type HourMix = { a: Hour; b?: Hour; k?: number };
 export type World = ReturnType<typeof mountWorld>;
@@ -35,7 +35,8 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, o: { sto
   const sacks: ReturnType<typeof flourSack>[] = [];
   if (o.storm) {
     const can = oilCan(); can.position.set(OIL_CAN.at[0], 0, OIL_CAN.at[1]); can.rotation.y = 2.4; C.add(can);
-    SACKS.forEach((s, i) => { const sk = flourSack(i * 1.7); sk.position.set(s.x, SLOOP.bulwark + 0.02, s.side * (ship.halfBeam(s.x) + SACK.w * 0.55)); C.add(sk); sacks.push(sk); });
+    const heel = ship.anchors.bow.clone().add(new THREE.Vector3(-0.4, -0.1, 0));
+    SACKS.forEach((s, i) => { const sk = flourSack(i * 1.7); sk.position.set(heel.x + s.d * BOWSPRIT_DIR[0], heel.y + s.d * BOWSPRIT_DIR[1] - 0.09, 0); ship.g.add(sk); sacks.push(sk); });
   }
   root.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).receiveShadow = true; });
   // ink line on the set: thick up close, thin far away (kit/ink.ts)
@@ -44,6 +45,7 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, o: { sto
   // the characters' group: hangs from the deck, 1 unit = 1 D
   const chars = new THREE.Group(); chars.scale.setScalar(D_SCALE); C.add(chars);
   const rain = o.storm ? makeRain() : null; if (rain) scene.add(rain.lines);
+  const sky = o.storm ? makeStormSky(new THREE.Vector3(...MOON_DIR)) : null; if (sky) scene.add(sky.g);
 
   /** foam capsule along the hull, in world x/z (the sea draws churned water there) */
   const hullFoam = () => { const a = new THREE.Vector3(-SLOOP.length / 2, 0, 0).applyMatrix4(ship.g.matrixWorld), b = new THREE.Vector3((SLOOP.length / 2) * 0.92, 0, 0).applyMatrix4(ship.g.matrixWorld);
@@ -73,7 +75,7 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer, o: { sto
         // lightning: the whole sky lights up for a few frames (the sky is the visible source)
         const fl = flashAt(F); gl.toneMappingExposure = 1 + 0.55 * fl;
         L.light.sky.intensity += 2.2 * fl; const f = scene.fog as THREE.Fog; f.color.lerp(new THREE.Color("#c8d8ff"), 0.6 * fl);
-        rain!.mat.opacity = 0.38 + 0.4 * fl;
+        rain!.mat.opacity = 0.38 + 0.4 * fl; sky!.update(t, cam, fl);
       }
       return { ...e, night: kN };
     },

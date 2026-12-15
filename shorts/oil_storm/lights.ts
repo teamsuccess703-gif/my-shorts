@@ -36,10 +36,10 @@ export const PRESETS: Record<Hour, ShipPreset> = {
   /** STORM NIGHT (oil_storm): the bright night, but heavier — slate-blue sky full of fast clouds, the moon higher and dimmer behind them,
    *  closer blue fog (rain haze), a darker green-blue sea with lots of white foam. Still blue and readable, never black (look_and_light §4).
    *  The warm light comes from the swinging lantern; lightning flashes are added on top (storm.ts flash) */
-  storm: { hdr: "sky/rogland_moonlit_night_2k.hdr", light: { sun: [-0.62, 0.62, -0.48], strength: 0.95, fill: 1.15, warm: "#8ea6ff", soft: 2.4 },
+  storm: { hdr: "sky/rogland_moonlit_night_2k.hdr", light: { sun: [0.62, 0.5, -0.6], strength: 1.05, fill: 1.25, warm: "#8ea6ff", soft: 2.4 },
     env: 0.28, bg: 0.35, blur: 0, fog: [25, 420], fogColor: "#2a4580", shadow: "#2c2d3e", satur: 0.1, skyTint: "#b8c8f0", skyCol: "#4a6ad6", groundCol: "#22367e", expo: 1.0,
     sea: { near: "#0f4f86", far: "#1d4f96", crest: "#5aa2d8", sky: "#2e5cb0", horizon: "#4a78c8", foam: "#e6f0ff", stroke: 1.25, sunGlint: 0.7, fog: "#33559e", fogD: [70, 700], warm: 0.2 },
-    character: { shadow: "#2c2d3e", strength: 0.5, length: 1.0, color: "#c8d4f6", ambient: "#7688c4" }, painted: { top: "#1a2c78", hor: "#4f78cc", paint: 1, halo: 0 } },
+    character: { shadow: "#2c2d3e", strength: 0.5, length: 1.0, color: "#c8d4f6", ambient: "#7688c4" }, painted: { top: "#25306a", hor: "#5a7cc4", paint: 1, halo: 0 } },
 };
 
 export type PointLamp = { pos: [number, number, number]; color: string; strength: number; reach: number };
