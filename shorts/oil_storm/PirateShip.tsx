@@ -12,13 +12,15 @@ import { buildCharacter, disposeCharacter, type Env } from "../../kit/character/
 import { addSkeletonOverlay, skeletonDebugDefault } from "../../kit/character/debug";
 import { mountWorld } from "./world";
 import { POSES } from "./acting";
+import { LINEUP } from "./lineup";
 import { shipCam, decorCam, WIDTH, HEIGHT, CAPTAIN_WORDS, DECKHAND_WORDS } from "./layout";
 import type { Hour } from "./lights";
 
 export type PirateShipProps = { hour?: Hour; skeleton?: boolean; /** false = no captions (for checkers/flaw_scan.py: every word change would count as a pop) */ captions?: boolean;
-  /** oil_storm set still: storm props and weather, the set camera, no characters */ decor?: boolean };
+  /** oil_storm set still: storm props and weather, the set camera, no characters */ decor?: boolean;
+  /** with decor: the oil_storm cast standing in a row (lineup.ts) */ lineup?: boolean };
 
-const Inner: React.FC<{ hour: Hour; skeleton: boolean; decor: boolean }> = ({ hour, skeleton, decor }) => {
+const Inner: React.FC<{ hour: Hour; skeleton: boolean; decor: boolean; lineup: boolean }> = ({ hour, skeleton, decor, lineup }) => {
   const F = useCurrentFrame();
   const { camera, scene, gl, advance, invalidate } = useThree(), cam = camera as THREE.PerspectiveCamera;
   const W = useMemo(() => mountWorld(scene, gl, { storm: decor }), [scene, gl, decor]);
@@ -41,7 +43,7 @@ const Inner: React.FC<{ hour: Hour; skeleton: boolean; decor: boolean }> = ({ ho
   const keyD = new THREE.Vector3(...e.character.key.dir).applyQuaternion(qInv);
   const env: Env = { cam: [camD.x, camD.y, camD.z], light: [keyD.x, keyD.y, keyD.z], shadow: e.character.shadow, shadowStrength: e.character.shadowStrength, shadowLength: e.character.shadowLength };
   useLayoutEffect(() => {
-    const gs = (decor ? [] : POSES).map((c) => { const g = buildCharacter(c.pose(F), c.style, env); if (skeleton) addSkeletonOverlay(g); return g; });
+    const gs = (decor ? (lineup ? LINEUP : []) : POSES).map((c) => { const g = buildCharacter(c.pose(F), c.style, env); if (skeleton) addSkeletonOverlay(g); return g; });
     gs.forEach((g) => W.chars.add(g));
     W.siteLight(W.chars, e);   // the site light tints the characters: lit side the colour of the sun, shaded side blue, lanterns at night
     invalidate();
@@ -66,10 +68,10 @@ const Captions: React.FC = () => {
   );
 };
 
-export const PirateShip: React.FC<PirateShipProps> = ({ hour = "afternoon", skeleton, captions = true, decor = false }) => (
+export const PirateShip: React.FC<PirateShipProps> = ({ hour = "afternoon", skeleton, captions = true, decor = false, lineup = false }) => (
   <AbsoluteFill style={{ backgroundColor: decor ? "#1d2e66" : "#cfe3f2" }}>
     <ThreeCanvas width={WIDTH} height={HEIGHT} shadows gl={{ antialias: true, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 50, near: 0.05, far: 2500 }}>
-      <Inner hour={hour} skeleton={skeleton ?? skeletonDebugDefault()} decor={decor} />
+      <Inner hour={hour} skeleton={skeleton ?? skeletonDebugDefault()} decor={decor} lineup={lineup} />
     </ThreeCanvas>
     {/* a soft dark vignette pulls the eye to the centre */}
     <AbsoluteFill style={{ background: "radial-gradient(ellipse 80% 70% at 50% 48%, rgba(0,0,0,0) 62%, rgba(40,20,10,0.28) 100%)", pointerEvents: "none" }} />

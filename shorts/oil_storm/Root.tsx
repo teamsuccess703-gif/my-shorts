@@ -8,6 +8,8 @@ export const Root: React.FC = () => (
   <>
     {/* oil_storm · stop 3: the storm set alone (no characters, no captions), to approve before anything moves */}
     <Composition id="Decor" component={PirateShip} durationInFrames={STORM_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ hour: "storm" as const, skeleton: false, captions: false, decor: true }} />
+    {/* oil_storm · the cast in the approved set: cook, bosun and two deckhands in a row */}
+    <Composition id="Cast" component={PirateShip} durationInFrames={STORM_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ hour: "storm" as const, skeleton: false, captions: false, decor: true, lineup: true }} />
     <Composition id="PirateShip" component={PirateShip} durationInFrames={FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ hour: "afternoon" as const, skeleton: false }} />
     <Composition id="PirateShipNight" component={PirateShip} durationInFrames={FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ hour: "night" as const, skeleton: false }} />
     {/* the same shot without captions, to scan the render with checkers/flaw_scan.py */}
