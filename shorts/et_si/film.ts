@@ -162,7 +162,7 @@ export const SHOTS: Shot[] = [
     actors: (F) => [standA(LEA, LEA_DOOR, F, { look: [3, -1], face: F_GRIN, words: W_LEA_CALLS, handR: [0.6, 1.0, 0.3], bob: F < HUGO_OUT ? Math.abs(Math.sin(F * 0.3)) * 0.2 : 0 }),
       walkA(HUGO_PJ, [DOOR[0] + 0.3, DOOR[1] + 0.15], HUGO_SNOW, HUGO_OUT + 4, F, { face: F_GRIN, look: [3.3, -1.5] })], world: () => ({ snow: { amount: 0.8 } }) },
   // 6 · "Pieds nus." his bare feet in the snow
-  { id: "6c", f0: 1094, f1: 1115, place: "A", cam: move(1094, 1115, [[1.55, 0.42, -3.95], [0.85, 0.1, -4.55], 44], [[1.5, 0.4, -4.0], [0.85, 0.1, -4.55], 42]),
+  { id: "6c", f0: 1094, f1: 1115, place: "A", cam: move(1094, 1115, [[2.45, 0.55, -4.2], [0.85, 0.2, -4.55], 40], [[2.35, 0.52, -4.25], [0.85, 0.2, -4.55], 38]),
     actors: (F) => [standA(HUGO_PJ, HUGO_SNOW, F, { look: [2, -2], sink: 0.08, face: F_GRIN })], world: () => ({ snow: { amount: 0.6 } }) },
   // 6 · "Dans la neige jusqu'aux chevilles."
   { id: "6d", f0: 1115, f1: 1169, place: "A", cam: move(1115, 1169, [[2.5, 1.0, -2.35], [0.85, 0.85, -4.55], 42], [[2.1, 1.1, -2.6], [0.85, 0.9, -4.55], 42]),
@@ -228,7 +228,7 @@ export const SHOTS: Shot[] = [
   { id: "10a", f0: 2293, f1: 2350, place: "B", cam: move(2293, 2350, [[-0.6, 1.75, 7.6], [-0.4, 1.1, 1.0], 48], [[-0.4, 1.65, 7.0], [-0.4, 1.1, 1.0], 48]),
     actors: (F) => [mother(F, F_ANGRY), standA(HUGO, LIVE.hugoWin, F, { look: LIVE.thermo, face: F_ANGRY }, 0)], world: () => ({ thermostat: 21 }) },
   // 10 · "Ta mère le pousse à vingt-trois degrés." close on the thermostat
-  { id: "10b", f0: 2350, f1: 2405, place: "B", cam: move(2350, 2405, [[0.95, 1.55, 1.45], [1.75, 1.42, 0.0], 40], [[1.05, 1.52, 1.3], [1.75, 1.44, 0.0], 38]),
+  { id: "10b", f0: 2350, f1: 2405, place: "B", cam: move(2350, 2405, [[2.35, 1.55, 1.25], [1.6, 1.42, 0.0], 42], [[2.25, 1.52, 1.15], [1.6, 1.44, 0.0], 40]),
     actors: (F) => [mother(F, F_PROUD, true)], world: (F) => ({ thermostat: F < 2368 ? 21 : F < 2384 ? 22 : 23 }) },
   // 10 · "Toi, tu as l'impression de vivre dans un four…"
   { id: "10c", f0: 2405, f1: 2470, place: "B", cam: move(2405, 2470, [[-1.55, 1.45, 3.3], [-2.35, 1.3, 0.9], 38], [[-1.7, 1.45, 3.1], [-2.35, 1.3, 0.9], 36]),
@@ -299,7 +299,7 @@ function malikCold(F: number, face: Face = F_COLD, words?: Word[]): Actor {
 }
 /** the mother at the thermostat (reaching it when `press`) */
 function mother(F: number, face: Face, press = false): Actor {
-  const at: [number, number] = press ? [SPOTS.thermostat.x + 0.55, 0.55] : LIVE.thermo, look: [number, number] = press ? [SPOTS.thermostat.x, 0] : [-0.4, 6];
+  const at: [number, number] = press ? [SPOTS.thermostat.x - 0.55, 0.55] : LIVE.thermo, look: [number, number] = press ? [SPOTS.thermostat.x, 0] : [-0.4, 6];
   return standA(MOTHER, at, F, { look, face, turnOff: press ? 0 : -0.35, handRAt: press ? handW([SPOTS.thermostat.x - 0.03, SPOTS.thermostat.y - 0.02 + 0.015 * Math.sin(Math.PI * ramp(F, 2362, 2372)) + 0.015 * Math.sin(Math.PI * ramp(F, 2378, 2388)), 0.12], 0) : undefined,
     handR: [0.48, 0.1, 0.12] }, 0);
 }
