@@ -91,7 +91,7 @@ export const mountHouse = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   sideWall(ROOMS.living.x0, mWallK, mWallL, [3.0, 4.0]); sideWall(ROOMS.bedroom.x0, mWallL, mWallB, [3.2, 4.2]);
   A.box(17.6, 0.1, 0.25, mCut, -0.5, H + 0.05, -0.05, 0);                                       // top edge of the back wall
   // the view outside (unlit painting) behind the back wall
-  const view = new THREE.Mesh(new THREE.PlaneGeometry(26, 6.5), outside()); view.position.set(-0.5, 1.9, -1.6); view.userData.noInk = true; root.add(view);
+  const view = new THREE.Mesh(new THREE.PlaneGeometry(26, 6.5), outside()); view.position.set(-0.5, 1.2, -1.6); view.userData.noInk = true; root.add(view);
 
   // ---------- KITCHEN ----------
   { const k = ROOMS.kitchen;
@@ -159,6 +159,9 @@ export const mountHouse = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   const set = A.done(true);
   set.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.receiveShadow = true; });
   root.add(set);
+  // the ceiling (a cut-away lid: no cast shadow, or the whole inside would be in its shadow) and its dark front edge
+  const ceil = new THREE.Mesh(new THREE.BoxGeometry(17.6, 0.22, D + 0.2), flatPaint("#f3ede2", 0.9)); ceil.position.set(-0.5, H + 0.11, D / 2 - 0.05); ceil.castShadow = false; ceil.receiveShadow = false; root.add(ceil);
+  const ceilCut = new THREE.Mesh(new THREE.BoxGeometry(17.6, 0.24, 0.06), mCut); ceilCut.position.set(-0.5, H + 0.11, D + 0.06); ceilCut.castShadow = false; root.add(ceilCut);
   // a mountain poster and the THERMOSTAT (canvas faces, not merged)
   const poster = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.85), canvasMat(300, 425, (g) => {
     g.fillStyle = "#1f3b66"; g.fillRect(0, 0, 300, 425); g.fillStyle = "#ffffff"; g.beginPath(); g.moveTo(20, 330); g.lineTo(150, 110); g.lineTo(280, 330); g.fill();
