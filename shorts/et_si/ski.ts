@@ -14,7 +14,7 @@ export const LIFT = { zB: 14, zT: -106, x: 2.2, pylons: [-6, -26, -46, -66, -86]
 export const skiGround = (x: number, z: number) => {
   const zz = Math.max(-118, Math.min(14, z));
   const base = 0.38 * (14 - zz) + (z < -118 ? 0.08 * (-118 - z) : 0);
-  const bowl = 0.0025 * x * x, roll = 0.4 * Math.sin(x / 11) * Math.sin(z / 9) * Math.min(1, Math.abs(x) / 8);
+  const ax = Math.min(Math.abs(x), 45), bowl = 0.0025 * ax * ax + 0.03 * Math.max(0, Math.abs(x) - 45), roll = 0.4 * Math.sin(x / 11) * Math.sin(z / 9) * Math.min(1, Math.abs(x) / 8);
   return base + bowl + roll;
 };
 /** cable height at z on one line (support points: the stations and the pylon tops, a little sag between them) */

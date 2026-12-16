@@ -11,11 +11,11 @@ import { WIDTH, HEIGHT } from "./layout";
 type V3 = [number, number, number];
 type View = { pos: V3; target: V3; fov: number };
 /** the views are shown 25 s into the lift's run, so the hero chair (line up, n° 0) is out on the slope */
-const T0 = 25 * 30;
+const T0 = Math.round((50 / LIFT.speed) * 30);   // the hero chair mid-span between two pylons
 const hero = chairAt(1, LIFT.speed * (T0 / 30));
 export const SKI_VIEWS: View[] = [
   { pos: [-42, 20, 16], target: [0, 24, -50], fov: 55 },
-  { pos: [hero.x - 3.4, hero.y - SEAT_DROP + 1.2, hero.z + 4.6], target: [hero.x, hero.y - SEAT_DROP + 0.4, hero.z], fov: 50 },
+  { pos: [hero.x - 2.6, hero.y - SEAT_DROP + 1.3, hero.z - 4.4], target: [hero.x, hero.y - SEAT_DROP + 0.3, hero.z], fov: 50 },
   { pos: [-8, skiGround(-8, -72) + 7, -72], target: [12, skiGround(12, -100) + 3, -100], fov: 55 },
   { pos: [6, skiGround(6, -30) + 1.6, -30], target: [2.2, cableY(-48) - 1, -48], fov: 60 },
 ];
