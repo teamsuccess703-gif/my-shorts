@@ -4,6 +4,7 @@ import { Composition } from "remotion";
 import { Decor, DECOR_VIEWS } from "./Decor";
 import { CastSheet, CAST_VIEWS } from "./CastSheet";
 import { DecorHouse, HOUSE_VIEWS } from "./DecorHouse";
+import { DecorSki, DecorHospital, SKI_VIEWS, HOSP_VIEWS } from "./DecorCD";
 import { FPS, WIDTH, HEIGHT } from "./layout";
 
 export const Root: React.FC = () => (
@@ -12,6 +13,8 @@ export const Root: React.FC = () => (
     <Composition id="DecorA" component={Decor} durationInFrames={DECOR_VIEWS.length} fps={FPS} width={WIDTH} height={HEIGHT} />
     {/* stop 4: the cast lined up in the street (frame 0 front, frame 1 three-quarter) */}
     <Composition id="DecorB" component={DecorHouse} durationInFrames={HOUSE_VIEWS.length} fps={FPS} width={WIDTH} height={HEIGHT} />
-    <Composition id="Cast"component={CastSheet} durationInFrames={CAST_VIEWS.length} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="DecorC" component={DecorSki} durationInFrames={SKI_VIEWS.length} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="DecorD" component={DecorHospital} durationInFrames={HOSP_VIEWS.length} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Cast" component={CastSheet} durationInFrames={CAST_VIEWS.length} fps={FPS} width={WIDTH} height={HEIGHT} />
   </>
 );

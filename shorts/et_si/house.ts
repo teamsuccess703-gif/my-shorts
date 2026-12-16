@@ -28,7 +28,7 @@ const tartan = (a: string, b: string, line: string) => canvasMat(256, 256, (g) =
   for (let i = 0; i < 4; i++) { g.fillRect(i * 64 + 8, 0, 26, 256); g.fillRect(0, i * 64 + 8, 256, 26); }
   g.globalAlpha = 0.8; g.fillStyle = line; for (let i = 0; i < 4; i++) { g.fillRect(i * 64 + 48, 0, 4, 256); g.fillRect(0, i * 64 + 48, 256, 4); } });
 /** the snowy view seen through the windows (unlit, painted) */
-const outside = () => canvasMat(2048, 512, (g) => {
+export const outside = () => canvasMat(2048, 512, (g) => {
   const sky = g.createLinearGradient(0, 0, 0, 512); sky.addColorStop(0, "#6f9bd6"); sky.addColorStop(0.62, "#d8e6f5"); sky.addColorStop(0.63, "#f4f7fc"); sky.addColorStop(1, "#dfe8f4");
   g.fillStyle = sky; g.fillRect(0, 0, 2048, 512);
   g.fillStyle = "#9fb3d4"; for (let i = 0; i < 9; i++) { const x = i * 250 + 40; g.beginPath(); g.moveTo(x - 160, 330); g.lineTo(x, 170 + (i % 3) * 30); g.lineTo(x + 160, 330); g.fill(); }
