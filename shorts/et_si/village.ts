@@ -55,28 +55,27 @@ export const mountVillage = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   const ground = new THREE.Mesh(gGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0 })); ground.receiveShadow = true; ground.userData.noInk = true; root.add(ground);
   // the far snow plain out to the mountains (the detailed ground stops at ±260 m)
   const plain = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshStandardMaterial({ color: "#e6eef8", roughness: 0.9 }));
-  plain.rotation.x = -Math.PI / 2; plain.position.y = ICE_Y - 0.06; plain.receiveShadow = false; plain.userData.noInk = true; root.add(plain);
+  plain.rotation.x = -Math.PI / 2; plain.position.y = ICE_Y - 0.06; plain.receiveShadow = true; plain.userData.noInk = true; root.add(plain);
   // the street: packed snow, a little greyer, with two wheel tracks
   const street = new THREE.Mesh(new THREE.PlaneGeometry(200, 6.5), worldMat("#dfe6f0")); street.rotation.x = -Math.PI / 2; street.position.set(0, 0.012, 0); street.receiveShadow = true; street.userData.noInk = true; root.add(street);
   [-1.1, 1.1].forEach((dz) => { const t = new THREE.Mesh(new THREE.PlaneGeometry(200, 0.5), worldMat("#c8d2e0")); t.rotation.x = -Math.PI / 2; t.position.set(0, 0.016, dz); t.receiveShadow = true; t.userData.noInk = true; root.add(t); });
 
   // ---------- the frozen lake: ice with a swimming hole (open water) at the end of the pontoon ----------
-  const iceShape = new THREE.Shape(); iceShape.moveTo(-260, 0); iceShape.lineTo(260, 0); iceShape.lineTo(260, -260); iceShape.lineTo(-260, -260); iceShape.closePath();
-  const hole = new THREE.Path(); hole.moveTo(SWIM_HOLE.x0, -SWIM_HOLE.z0); hole.lineTo(SWIM_HOLE.x0, -SWIM_HOLE.z1); hole.lineTo(SWIM_HOLE.x1, -SWIM_HOLE.z1); hole.lineTo(SWIM_HOLE.x1, -SWIM_HOLE.z0); hole.closePath();
-  iceShape.holes.push(hole);
-  const iceGeo = new THREE.ShapeGeometry(iceShape, 4); iceGeo.rotateX(-Math.PI / 2);   // shape (x, y) → world (x, −y): y = −z
+  // the ice is a FINE GRID (2 m cells): a big cut-out shape made of a few huge triangles showed a straight light/dark band across the lake.
+  // The open water is laid ON the ice (a dark patch, polygon offset); a swimmer's body under the ice level is hidden by the ice, as if submerged.
+  const iceGeo = new THREE.PlaneGeometry(520, 260, 260, 130); iceGeo.rotateX(-Math.PI / 2); iceGeo.translate(0, 0, 130);
   { const uv = iceGeo.attributes.uv, p = iceGeo.attributes.position; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 100, p.getZ(i) / 100); }
-  const ice = new THREE.Mesh(iceGeo, new THREE.MeshStandardMaterial({ map: iceTex(), color: "#ffffff", roughness: 0.4, metalness: 0.0, emissive: "#9fcdea", emissiveIntensity: 0.22, side: THREE.DoubleSide }));   // a little glow of its own: ice is lit through, never grey
-  ice.position.y = ICE_Y; ice.receiveShadow = false;   // (a straight shadow band crossed the whole lake: the ice gets contact shadows instead)
+  const ice = new THREE.Mesh(iceGeo, new THREE.MeshStandardMaterial({ map: iceTex(), color: "#ffffff", roughness: 0.4, metalness: 0.0, emissive: "#9fcdea", emissiveIntensity: 0.22 }));   // a little glow of its own: ice is lit through, never grey
+  ice.position.y = ICE_Y; ice.receiveShadow = true;
   ice.userData.noInk = true; root.add(ice);
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(SWIM_HOLE.x1 - SWIM_HOLE.x0 + 1, SWIM_HOLE.z1 - SWIM_HOLE.z0 + 1), new THREE.MeshStandardMaterial({ color: "#1f4f7c", roughness: 0.08, metalness: 0.2 }));
-  water.rotation.x = -Math.PI / 2; water.position.set((SWIM_HOLE.x0 + SWIM_HOLE.x1) / 2, ICE_Y - 0.12, (SWIM_HOLE.z0 + SWIM_HOLE.z1) / 2); water.userData.noInk = true; root.add(water);
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(SWIM_HOLE.x1 - SWIM_HOLE.x0, SWIM_HOLE.z1 - SWIM_HOLE.z0), new THREE.MeshStandardMaterial({ color: "#1f4f7c", roughness: 0.08, metalness: 0.2, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+  water.rotation.x = -Math.PI / 2; water.position.set((SWIM_HOLE.x0 + SWIM_HOLE.x1) / 2, ICE_Y + 0.01, (SWIM_HOLE.z0 + SWIM_HOLE.z1) / 2); water.userData.noInk = true; root.add(water);
   // the ice edge around the hole (a white rim, thickness you can see)
   const A = new Builder();
   const mSnow = flatPaint("#f6f9fd", 0.85), mIceEdge = flatPaint("#e9f4fb", 0.3);
   { const { x0, x1, z0, z1 } = SWIM_HOLE, t = 0.18;
-    A.box(x1 - x0 + t, t, t, mIceEdge, (x0 + x1) / 2, ICE_Y - t / 2, z0, 0); A.box(x1 - x0 + t, t, t, mIceEdge, (x0 + x1) / 2, ICE_Y - t / 2, z1, 0);
-    A.box(t, t, z1 - z0, mIceEdge, x0, ICE_Y - t / 2, (z0 + z1) / 2, 0); A.box(t, t, z1 - z0, mIceEdge, x1, ICE_Y - t / 2, (z0 + z1) / 2, 0); }
+    A.box(x1 - x0 + t, t, t, mIceEdge, (x0 + x1) / 2, ICE_Y + 0.03, z0, 0); A.box(x1 - x0 + t, t, t, mIceEdge, (x0 + x1) / 2, ICE_Y + 0.03, z1, 0);
+    A.box(t, t, z1 - z0, mIceEdge, x0, ICE_Y + 0.03, (z0 + z1) / 2, 0); A.box(t, t, z1 - z0, mIceEdge, x1, ICE_Y + 0.03, (z0 + z1) / 2, 0); }
 
   // ---------- materials ----------
   const walls = ["#a8673a", "#8f5530", "#b97b45", "#7c4a2c", "#c08a52"].map((b, i) => paintedWood({ base: b, width: 0.2, metres: 2.4, vertical: false, seed: 11 + i }));
