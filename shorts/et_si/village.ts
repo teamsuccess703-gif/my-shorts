@@ -43,7 +43,7 @@ export const mountVillage = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   PAL.skyTop.set("#4a7fc6"); PAL.horizon.set("#d7e4f2"); PAL.shadow.set("#5a7fc0");
   const L = mountLight(scene, gl, PAL, { sun: [-0.55, 0.42, -0.62], strength: 2.6, fill: 0.55, warm: "#ffe2bd", soft: 1.6, skyCol: "#a9c6ff", groundCol: "#f2f5fb" });
   paintedSky(scene, PAL, L.sunDir, { halo: 0.7 }); fog(scene, PAL, 80, 900);
-  const root = new THREE.Group(); scene.add(root);
+  const root = new THREE.Group(); scene.add(root); L.sun.castShadow = false;
 
   // ---------- snow ground ----------
   const gGeo = new THREE.PlaneGeometry(520, 520, 260, 260); gGeo.rotateX(-Math.PI / 2);
@@ -52,9 +52,9 @@ export const mountVillage = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
       const hollow = Math.max(0, Math.min(1, -0.6 * (0.18 * Math.sin(x / 9) * Math.sin(z / 7)) + 0.25 + 0.15 * Math.sin(x / 2.1 + z / 1.7)));
       c.copy(a).lerp(b, hollow * 0.6); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
     gGeo.setAttribute("color", new THREE.BufferAttribute(col, 3)); gGeo.computeVertexNormals(); }
-  const ground = new THREE.Mesh(gGeo, new THREE.MeshStandardMaterial({ color: "#ff66cc", roughness: 0.82, metalness: 0 })); ground.receiveShadow = true; ground.userData.noInk = true; root.add(ground);
+  const ground = new THREE.Mesh(gGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0 })); ground.receiveShadow = true; ground.userData.noInk = true; root.add(ground);
   // the far snow plain out to the mountains (the detailed ground stops at ±260 m)
-  const plain = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshStandardMaterial({ color: "#ffcc00", roughness: 0.9 }));
+  const plain = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshStandardMaterial({ color: "#e6eef8", roughness: 0.9 }));
   plain.rotation.x = -Math.PI / 2; plain.position.y = ICE_Y - 0.06; plain.receiveShadow = true; plain.userData.noInk = true; root.add(plain);
   // the street: packed snow, a little greyer, with two wheel tracks
   const street = new THREE.Mesh(new THREE.PlaneGeometry(200, 6.5), worldMat("#dfe6f0")); street.rotation.x = -Math.PI / 2; street.position.set(0, 0.012, 0); street.receiveShadow = true; street.userData.noInk = true; root.add(street);
@@ -65,7 +65,7 @@ export const mountVillage = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   // The open water is laid ON the ice (a dark patch, polygon offset); a swimmer's body under the ice level is hidden by the ice, as if submerged.
   const iceGeo = new THREE.PlaneGeometry(520, 260, 260, 130); iceGeo.rotateX(-Math.PI / 2); iceGeo.translate(0, 0, 130);
   { const uv = iceGeo.attributes.uv, p = iceGeo.attributes.position; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 100, p.getZ(i) / 100); }
-  const ice = new THREE.Mesh(iceGeo, new THREE.MeshStandardMaterial({ map: iceTex(), color: "#66ff66", roughness: 0.4, metalness: 0.0, emissive: "#9fcdea", emissiveIntensity: 0.22 }));   // a little glow of its own: ice is lit through, never grey
+  const ice = new THREE.Mesh(iceGeo, new THREE.MeshStandardMaterial({ map: iceTex(), color: "#ffffff", roughness: 0.4, metalness: 0.0, emissive: "#9fcdea", emissiveIntensity: 0.22 }));   // a little glow of its own: ice is lit through, never grey
   ice.position.y = ICE_Y; ice.receiveShadow = true;
   ice.userData.noInk = true; root.add(ice);
   const water = new THREE.Mesh(new THREE.PlaneGeometry(SWIM_HOLE.x1 - SWIM_HOLE.x0, SWIM_HOLE.z1 - SWIM_HOLE.z0), new THREE.MeshStandardMaterial({ color: "#1f4f7c", roughness: 0.08, metalness: 0.2, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
