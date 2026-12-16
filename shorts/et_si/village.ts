@@ -24,15 +24,16 @@ const signMat = (text: string, bg: string, fg: string, w = 512, h = 160, size = 
 
 /** ice: pale blue with long white cracks and darker clear patches (canvas, repeated) */
 const iceTex = () => {
-  const S = 1024, c = document.createElement("canvas"); c.width = c.height = S; const g = c.getContext("2d")!;
-  g.fillStyle = "#cfe5f3"; g.fillRect(0, 0, S, S);
-  for (let i = 0; i < 26; i++) { const x = rnd(i) * S, y = rnd(i + 50) * S, r = 60 + rnd(i + 9) * 180;
-    const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, i % 3 ? "rgba(150,195,225,0.45)" : "rgba(240,248,255,0.6)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+  // one tile ≈ 100 m (no visible repetition near the village): wide soft patches of snow dust and clear blue ice, a few long cracks
+  const S = 2048, c = document.createElement("canvas"); c.width = c.height = S; const g = c.getContext("2d")!;
+  g.fillStyle = "#cfe9f8"; g.fillRect(0, 0, S, S);
+  for (let i = 0; i < 60; i++) { const x = rnd(i) * S, y = rnd(i + 50) * S, r = 120 + rnd(i + 9) * 380;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, i % 3 ? "rgba(255,255,255,0.55)" : "rgba(120,185,225,0.35)"); gr.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
-  g.strokeStyle = "rgba(255,255,255,0.85)"; g.lineCap = "round";
-  for (let i = 0; i < 40; i++) { let x = rnd(i + 100) * S, y = rnd(i + 200) * S; g.lineWidth = 1.5 + rnd(i + 300) * 2.5; g.beginPath(); g.moveTo(x, y);
-    for (let k = 0; k < 7; k++) { x += (rnd(i * 7 + k) - 0.5) * 140; y += (rnd(i * 7 + k + 99) - 0.5) * 140; g.lineTo(x, y); } g.stroke(); }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 6); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  g.strokeStyle = "rgba(255,255,255,0.9)"; g.lineCap = "round"; g.lineJoin = "round";
+  for (let i = 0; i < 14; i++) { let x = rnd(i + 100) * S, y = rnd(i + 200) * S; g.lineWidth = 2 + rnd(i + 300) * 3; g.beginPath(); g.moveTo(x, y);
+    for (let k = 0; k < 9; k++) { x += (rnd(i * 7 + k) - 0.5) * 220; y += (rnd(i * 7 + k + 99) - 0.5) * 220; g.lineTo(x, y); } g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 };
 
 export const mountVillage = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
@@ -41,7 +42,7 @@ export const mountVillage = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   const PAL = palette("#f3f6fa", "#56657a", "#c62828");
   PAL.skyTop.set("#4a7fc6"); PAL.horizon.set("#d7e4f2"); PAL.shadow.set("#5a7fc0");
   const L = mountLight(scene, gl, PAL, { sun: [-0.55, 0.42, -0.62], strength: 2.6, fill: 0.55, warm: "#ffe2bd", soft: 1.6, skyCol: "#a9c6ff", groundCol: "#f2f5fb" });
-  paintedSky(scene, PAL, L.sunDir, { halo: 0.7 }); fog(scene, PAL, 60, 520);
+  paintedSky(scene, PAL, L.sunDir, { halo: 0.7 }); fog(scene, PAL, 80, 900);
   const root = new THREE.Group(); scene.add(root);
 
   // ---------- snow ground ----------
@@ -52,6 +53,9 @@ export const mountVillage = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
       c.copy(a).lerp(b, hollow * 0.6); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
     gGeo.setAttribute("color", new THREE.BufferAttribute(col, 3)); gGeo.computeVertexNormals(); }
   const ground = new THREE.Mesh(gGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0 })); ground.receiveShadow = true; ground.userData.noInk = true; root.add(ground);
+  // the far snow plain out to the mountains (the detailed ground stops at ±260 m)
+  const plain = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshStandardMaterial({ color: "#e6eef8", roughness: 0.9 }));
+  plain.rotation.x = -Math.PI / 2; plain.position.y = ICE_Y - 0.06; plain.receiveShadow = true; plain.userData.noInk = true; root.add(plain);
   // the street: packed snow, a little greyer, with two wheel tracks
   const street = new THREE.Mesh(new THREE.PlaneGeometry(200, 6.5), worldMat("#dfe6f0")); street.rotation.x = -Math.PI / 2; street.position.set(0, 0.012, 0); street.receiveShadow = true; street.userData.noInk = true; root.add(street);
   [-1.1, 1.1].forEach((dz) => { const t = new THREE.Mesh(new THREE.PlaneGeometry(200, 0.5), worldMat("#c8d2e0")); t.rotation.x = -Math.PI / 2; t.position.set(0, 0.016, dz); t.receiveShadow = true; t.userData.noInk = true; root.add(t); });
@@ -61,8 +65,8 @@ export const mountVillage = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   const hole = new THREE.Path(); hole.moveTo(SWIM_HOLE.x0, -SWIM_HOLE.z0); hole.lineTo(SWIM_HOLE.x0, -SWIM_HOLE.z1); hole.lineTo(SWIM_HOLE.x1, -SWIM_HOLE.z1); hole.lineTo(SWIM_HOLE.x1, -SWIM_HOLE.z0); hole.closePath();
   iceShape.holes.push(hole);
   const iceGeo = new THREE.ShapeGeometry(iceShape, 4); iceGeo.rotateX(-Math.PI / 2);   // shape (x, y) → world (x, −y): y = −z
-  { const uv = iceGeo.attributes.uv, p = iceGeo.attributes.position; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 40, p.getZ(i) / 40); }
-  const ice = new THREE.Mesh(iceGeo, new THREE.MeshStandardMaterial({ map: iceTex(), roughness: 0.22, metalness: 0.08, side: THREE.DoubleSide }));
+  { const uv = iceGeo.attributes.uv, p = iceGeo.attributes.position; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 100, p.getZ(i) / 100); }
+  const ice = new THREE.Mesh(iceGeo, new THREE.MeshStandardMaterial({ map: iceTex(), color: "#f2fbff", roughness: 0.45, metalness: 0.0, side: THREE.DoubleSide }));
   ice.position.y = ICE_Y; ice.receiveShadow = true; ice.userData.noInk = true; root.add(ice);
   const water = new THREE.Mesh(new THREE.PlaneGeometry(SWIM_HOLE.x1 - SWIM_HOLE.x0 + 1, SWIM_HOLE.z1 - SWIM_HOLE.z0 + 1), new THREE.MeshStandardMaterial({ color: "#1f4f7c", roughness: 0.08, metalness: 0.2 }));
   water.rotation.x = -Math.PI / 2; water.position.set((SWIM_HOLE.x0 + SWIM_HOLE.x1) / 2, ICE_Y - 0.12, (SWIM_HOLE.z0 + SWIM_HOLE.z1) / 2); water.userData.noInk = true; root.add(water);
@@ -154,9 +158,12 @@ export const mountVillage = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   for (let i = 0; i < 70; i++) { const x = -90 + rnd(i) * 180, z = -16 - rnd(i + 70) * 60; if (Math.abs(x - SCHOOL.x) < 10 && z > -20) continue; pine(x, z, 0.9 + rnd(i + 140) * 0.8); }
   for (let i = 0; i < 18; i++) { const x = -70 + rnd(i + 300) * 140; if (Math.abs(x - PONTOON.x) < 6 || Math.abs(x) < 5) continue; const z = 12.5 + rnd(i + 330) * 2.5; pine(x, z, 0.7 + rnd(i + 360) * 0.5); }
   // mountains: far all around the lake and behind the village (faceted cones, white tops)
-  const mRock = flatPaint("#7f8fa8", 0.95);
-  const mtn = (x: number, z: number, r: number, h: number) => { A.cyl(r, h, mRock, x, h / 2 - 3, z, [0, rnd(x) * 3, 0], 7, 0); A.cyl(r * 0.42, h * 0.42, mSnow, x, h - 3 - h * 0.21 + 0.5, z, [0, rnd(x) * 3, 0], 7, 0); };
-  [[-160, 260, 90, 120], [-40, 300, 110, 150], [90, 280, 100, 130], [220, 230, 90, 110], [-250, 180, 80, 95], [-200, -200, 90, 140], [-60, -240, 120, 170], [100, -230, 100, 150], [240, -160, 90, 120]].forEach(([x, z, r, h]) => mtn(x, z, r, h));
+  // a ring of peaks 450-650 m away (the fog turns them blue), each with a white top that follows its cone
+  const mRock = flatPaint("#7d93bd", 0.95), mRock2 = flatPaint("#6b80a8", 0.95);
+  const mtn = (x: number, z: number, r: number, h: number, k: number) => { const ry = rnd(k) * 3;
+    A.cyl(r, h, k % 2 ? mRock : mRock2, x, h / 2 - 4, z, [0, ry, 0], 7, 0); A.cyl(r * 0.36, h * 0.36, mSnow, x, h - 4 - h * 0.18 + 0.4, z, [0, ry, 0], 7, 0); };
+  for (let k = 0; k < 22; k++) { const a = (k / 22) * Math.PI * 2 + rnd(k) * 0.2, d = 470 + rnd(k + 40) * 180;
+    mtn(Math.cos(a) * d, Math.sin(a) * d, 70 + rnd(k + 80) * 60, 70 + rnd(k + 120) * 90, k); }
 
   const set = A.done();
   root.add(set);

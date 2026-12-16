@@ -13,7 +13,7 @@ export const ICE_Y = -0.45;
 export const groundAt = (x: number, z: number) => {
   const s = shoreAt(x);
   const bank = z > s - 5 ? -Math.min(1.6, ((z - (s - 5)) / 5) ** 1.6 * 0.6) : 0;          // slopes under the ice level past the shore
-  const hill = z < -24 ? 0.035 * Math.pow(-z - 24, 1.55) : 0;                              // the slope behind the village (ski area further up)
+  const hill = z < -24 ? Math.min(28, 0.018 * Math.pow(-z - 24, 1.45)) : 0;                // a gentle slope behind the village, then a shelf
   const roll = 0.18 * Math.sin(x / 9) * Math.sin(z / 7) + 0.1 * Math.sin(x / 3.7 + z / 4.1);
   return bank + hill + (z < s - 6 ? roll * Math.min(1, Math.max(0, (Math.abs(z) - 4) / 4)) : 0);   // the street (|z| < 4) stays flat
 };
