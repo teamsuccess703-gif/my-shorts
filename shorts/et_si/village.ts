@@ -55,7 +55,7 @@ export const mountVillage = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   const ground = new THREE.Mesh(gGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0 })); ground.receiveShadow = true; ground.userData.noInk = true; root.add(ground);
   // the far snow plain out to the mountains (the detailed ground stops at ±260 m)
   const plain = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshStandardMaterial({ color: "#e6eef8", roughness: 0.9 }));
-  plain.rotation.x = -Math.PI / 2; plain.position.y = ICE_Y - 0.06; plain.receiveShadow = true; plain.userData.noInk = true; root.add(plain);
+  plain.rotation.x = -Math.PI / 2; plain.position.y = ICE_Y - 0.06; plain.receiveShadow = false; plain.userData.noInk = true; root.add(plain);
   // the street: packed snow, a little greyer, with two wheel tracks
   const street = new THREE.Mesh(new THREE.PlaneGeometry(200, 6.5), worldMat("#dfe6f0")); street.rotation.x = -Math.PI / 2; street.position.set(0, 0.012, 0); street.receiveShadow = true; street.userData.noInk = true; root.add(street);
   [-1.1, 1.1].forEach((dz) => { const t = new THREE.Mesh(new THREE.PlaneGeometry(200, 0.5), worldMat("#c8d2e0")); t.rotation.x = -Math.PI / 2; t.position.set(0, 0.016, dz); t.receiveShadow = true; t.userData.noInk = true; root.add(t); });
@@ -67,7 +67,8 @@ export const mountVillage = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   const iceGeo = new THREE.ShapeGeometry(iceShape, 4); iceGeo.rotateX(-Math.PI / 2);   // shape (x, y) → world (x, −y): y = −z
   { const uv = iceGeo.attributes.uv, p = iceGeo.attributes.position; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 100, p.getZ(i) / 100); }
   const ice = new THREE.Mesh(iceGeo, new THREE.MeshStandardMaterial({ map: iceTex(), color: "#ffffff", roughness: 0.4, metalness: 0.0, emissive: "#9fcdea", emissiveIntensity: 0.22, side: THREE.DoubleSide }));   // a little glow of its own: ice is lit through, never grey
-  ice.position.y = ICE_Y; ice.receiveShadow = true; ice.userData.noInk = true; root.add(ice);
+  ice.position.y = ICE_Y; ice.receiveShadow = false;   // (a straight shadow band crossed the whole lake: the ice gets contact shadows instead)
+  ice.userData.noInk = true; root.add(ice);
   const water = new THREE.Mesh(new THREE.PlaneGeometry(SWIM_HOLE.x1 - SWIM_HOLE.x0 + 1, SWIM_HOLE.z1 - SWIM_HOLE.z0 + 1), new THREE.MeshStandardMaterial({ color: "#1f4f7c", roughness: 0.08, metalness: 0.2 }));
   water.rotation.x = -Math.PI / 2; water.position.set((SWIM_HOLE.x0 + SWIM_HOLE.x1) / 2, ICE_Y - 0.12, (SWIM_HOLE.z0 + SWIM_HOLE.z1) / 2); water.userData.noInk = true; root.add(water);
   // the ice edge around the hole (a white rim, thickness you can see)
