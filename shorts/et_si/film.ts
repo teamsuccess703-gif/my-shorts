@@ -125,7 +125,7 @@ export const SHOTS: Shot[] = [
   { id: "3a", f0: 326, f1: 392, place: "A", cam: move(326, 392, [[2.6, 1.3, 4.6], [0.6, 1.2, 1.1], 44], [[1.6, 1.4, 4.9], [0.6, 1.2, 1.1], 44]),
     actors: (F) => [standA(HUGO, HS, F, { look: [1.6, 4.9], face: F_PROUD })], world: () => ({ snow: { amount: 1, wind: 1 } }) },
   // 3 · "Jamais."
-  { id: "3b", f0: 392, f1: 414, place: "A", cam: move(392, 414, [[0.62, 1.6, 2.45], [0.6, 1.5, 1.1], 30], [[0.62, 1.58, 2.3], [0.6, 1.5, 1.1], 30]),
+  { id: "3b", f0: 392, f1: 414, place: "A", cam: move(392, 414, [[0.64, 1.55, 3.0], [0.6, 1.45, 1.1], 32], [[0.63, 1.55, 2.8], [0.6, 1.45, 1.1], 32]),
     actors: (F) => [standA(HUGO, HS, F, { look: [0.6, 3], face: F_SQUINT })], world: () => ({ snow: { amount: 1 } }) },
   // 3 · "ni la neige qui glisse dans ton cou": a clump of snow drops on him, he laughs
   { id: "3c", f0: 414, f1: NI2, place: "A", cam: move(414, 462, [[1.9, 1.35, 4.1], [0.6, 1.35, 1.1], 42], [[1.7, 1.35, 3.9], [0.6, 1.35, 1.1], 42]),
@@ -155,14 +155,14 @@ export const SHOTS: Shot[] = [
   { id: "5b", f0: W_PREMIER, f1: 900, place: "B", cam: move(W_PREMIER, 900, [[5.0, 1.45, 4.5], [6.5, 0.95, 0.7], 46], [[5.3, 1.4, 4.0], [6.6, 0.95, 0.7], 44]),
     actors: (F) => [hugoInBed(F, F >= 870 ? F_O : F_SLEEP), leaJumping(F)], props: () => [DUVET] },
   // 6 · "Elle s'appelle Léa, elle a sept ans et l'énergie d'un volcan."
-  { id: "6a", f0: 900, f1: 1000, place: "A", cam: move(900, 1000, [[0.7, 1.0, -2.6], [-0.55, 0.75, -5.6], 40], [[0.4, 0.95, -3.15], [-0.55, 0.75, -5.6], 38]),
+  { id: "6a", f0: 900, f1: 1000, place: "A", cam: move(900, 1000, [[-1.6, 1.0, -3.0], [-0.55, 0.75, -5.6], 40], [[-1.35, 0.95, -3.4], [-0.55, 0.75, -5.6], 38]),
     actors: (F) => [standA(LEA, LEA_DOOR, F, { look: [0.6, -2.8], face: F_LAUGH(F), bob: Math.abs(Math.sin(F * 0.3)) * 0.35, handR: [0.55, 0.9, 0.2], handL: [-0.55, 0.9, 0.2] })], world: () => ({ snow: { amount: 0.8 } }) },
   // 6 · "Hugo ! Il a neigé ! Viens voir !" … "Tu sors en pyjama."
   { id: "6b", f0: 1000, f1: 1094, place: "A", cam: move(1000, 1094, [[3.7, 1.45, -1.0], [0, 0.9, -5.4], 46], [[3.3, 1.4, -1.5], [0.2, 0.9, -5.2], 44]),
     actors: (F) => [standA(LEA, LEA_DOOR, F, { look: [3, -1], face: F_GRIN, words: W_LEA_CALLS, handR: [0.6, 1.0, 0.3], bob: F < HUGO_OUT ? Math.abs(Math.sin(F * 0.3)) * 0.2 : 0 }),
       walkA(HUGO_PJ, [DOOR[0] + 0.3, DOOR[1] + 0.15], HUGO_SNOW, HUGO_OUT + 4, F, { face: F_GRIN, look: [3.3, -1.5] })], world: () => ({ snow: { amount: 0.8 } }) },
   // 6 · "Pieds nus." his bare feet in the snow
-  { id: "6c", f0: 1094, f1: 1115, place: "A", cam: move(1094, 1115, [[1.35, 0.38, -3.55], [0.85, 0.12, -4.55], 40], [[1.3, 0.34, -3.7], [0.85, 0.1, -4.55], 38]),
+  { id: "6c", f0: 1094, f1: 1115, place: "A", cam: move(1094, 1115, [[1.55, 0.42, -3.95], [0.85, 0.1, -4.55], 44], [[1.5, 0.4, -4.0], [0.85, 0.1, -4.55], 42]),
     actors: (F) => [standA(HUGO_PJ, HUGO_SNOW, F, { look: [2, -2], sink: 0.08, face: F_GRIN })], world: () => ({ snow: { amount: 0.6 } }) },
   // 6 · "Dans la neige jusqu'aux chevilles."
   { id: "6d", f0: 1115, f1: 1169, place: "A", cam: move(1115, 1169, [[2.5, 1.0, -2.35], [0.85, 0.85, -4.55], 42], [[2.1, 1.1, -2.6], [0.85, 0.9, -4.55], 42]),
@@ -184,27 +184,27 @@ export const SHOTS: Shot[] = [
   { id: "8b", f0: 1394, f1: 1498, place: "A", cam: move(1394, 1498, [[5.0, 0.85, 13.6], [7.2, 0.45, 9.6], 50], [[6.1, 0.8, 13.3], [7.2, 0.45, 9.6], 50]),
     actors: (F) => [hugoProne(F, F_SQUINT), ...kids(F, "fight")], props: (F) => throws(F), world: () => ({ snow: { amount: 0.4 } }) },
   // 8 · "Vingt minutes."
-  { id: "8c", f0: 1498, f1: 1525, place: "A", cam: move(1498, 1525, [[3.0, 0.6, 10.3], [4.6, 0.4, 9.2], 36], [[3.15, 0.58, 10.15], [4.6, 0.4, 9.2], 35]),
+  { id: "8c", f0: 1498, f1: 1525, place: "A", cam: move(1498, 1525, [[6.7, 0.45, 8.6], [5.1, 0.3, 9.1], 40], [[6.5, 0.43, 8.7], [5.1, 0.3, 9.1], 38]),
     actors: (F) => [hugoProne(F, F_SQUINT)], world: () => ({ snow: { amount: 0.8 } }) },
   // 8 · "Sans bouger, comme un sniper." behind him, the kids far away
   { id: "8d", f0: 1525, f1: 1572, place: "A", cam: move(1525, 1572, [[3.3, 0.72, 8.9], [10, 0.9, 9.8], 40], [[3.5, 0.7, 9.0], [10, 0.9, 9.8], 38]),
     actors: (F) => [hugoProne(F, F_SQUINT), ...kids(F, "fight")], props: (F) => throws(F), world: () => ({ snow: { amount: 0.5 } }) },
   // 8 · "Les autres ne tiennent pas deux minutes." they shiver
-  { id: "8e", f0: 1572, f1: 1633, place: "A", cam: move(1572, 1633, [[8.0, 1.3, 14.2], [10.2, 0.9, 9.9], 44], [[8.7, 1.3, 13.7], [10.2, 0.9, 9.9], 44]),
+  { id: "8e", f0: 1572, f1: 1633, place: "A", cam: move(1572, 1633, [[7.4, 1.4, 15.0], [10.2, 0.9, 9.9], 46], [[7.9, 1.4, 14.6], [10.2, 0.9, 9.9], 46]),
     actors: (F) => kids(F, "shiver"), world: () => ({ snow: { amount: 0.6, wind: 2 } }) },
   // 8 · "Ils finissent tous par rentrer, les doigts rouges, en soufflant dans leurs mains."
   { id: "8f", f0: 1633, f1: 1744, place: "A", cam: move(1633, 1744, [[5.8, 1.5, 13.2], [9, 0.9, 7], 50], [[6.2, 1.5, 12.6], [9, 0.9, 5], 50]),
     actors: (F) => [hugoProne(F, F_SQUINT), ...kids(F, "leave")], world: () => ({ snow: { amount: 0.6 } }) },
   // 8 · "Toi, tu restes. Tu gagnes. À chaque fois." he stands up, arms up
   { id: "8g", f0: 1744, f1: 1820, place: "A", cam: move(1744, 1820, [[2.3, 1.1, 12.6], [4.5, 0.9, 9.2], 42], [[2.8, 1.2, 12.1], [4.5, 1.0, 9.2], 42]),
-    actors: (F) => [F < 1779 ? hugoProne(F, F_PROUD) : standA(HUGO, FIELD.hugo, F, { look: [2.5, 12.4], face: F_LAUGH(F), handR: mix(0, 1, ramp(F, 1779, 1786)) > 0.5 ? [0.45, 1.75, 0.15] : [0.5, 0.4, 0.1], handL: ramp(F, 1779, 1786) > 0.5 ? [-0.45, 1.75, 0.15] : [-0.5, 0.4, 0.1] })],
+    actors: (F) => [F < 1779 ? hugoProne(F, F_PROUD) : standA(HUGO, FIELD.hugo, F, { look: [2.5, 12.4], face: F_LAUGH(F), handR: ramp(F, 1779, 1786) > 0.5 ? [0.55, 1.45, 0.2] : [0.5, 0.4, 0.1], handL: ramp(F, 1779, 1786) > 0.5 ? [-0.55, 1.45, 0.2] : [-0.5, 0.4, 0.1] })],
     world: () => ({ snow: { amount: 0.6 } }) },
   // 9 · "À l'arrêt de bus, ton meilleur ami Malik grelotte sous trois couches de vêtements."
   { id: "9a", f0: 1820, f1: 1939, place: "A", cam: move(1820, 1939, [[11.0, 1.5, -1.5], [14.4, 1.1, 3.5], 45], [[11.6, 1.5, -1.2], [14.4, 1.1, 3.5], 44]),
     actors: (F) => [malikCold(F)], world: () => ({ snow: { amount: 0.9, wind: 1.5 } }) },
   // 9 · "Il te voit arriver en short."
   { id: "9b", f0: 1939, f1: 1984, place: "A", cam: move(1939, 1984, [[9.4, 1.4, -2.2], [11.5, 1.0, 2.6], 50], [[9.8, 1.4, -2.0], [12, 1.0, 2.7], 50]),
-    actors: (F) => [malikCold(F, F_O), walkA(HUGO_JACKET, BUS.from, BUS.hugo, 1920, F, { face: F_GRIN, look: BUS.malik })], world: () => ({ snow: { amount: 0.9 } }) },
+    actors: (F) => [malikCold(F, F_O), walkA(HUGO_JACKET, [10.2, 2.0], BUS.hugo, 1932, F, { face: F_GRIN, look: BUS.malik })], world: () => ({ snow: { amount: 0.9 } }) },
   // 9 · "Mec. On est en janvier."
   { id: "9c", f0: 1984, f1: 2035, place: "A", cam: move(1984, 2035, [[13.4, 1.35, 1.4], [14.4, 1.25, 3.45], 36], [[13.5, 1.35, 1.55], [14.4, 1.25, 3.45], 35]),
     actors: (F) => [malikCold(F, F_COLD, W_MALIK), standA(HUGO_JACKET, BUS.hugo, F, { look: BUS.malik })], world: () => ({ snow: { amount: 0.9 } }) },
@@ -221,14 +221,14 @@ export const SHOTS: Shot[] = [
       return [standA(on ? MALIK_ONION : MALIK, BUS.malik, F, { look: [13.8, 0], face: on ? F_PROUD : F_GRIN, handR: [0.55, 0.3 + 0.9 * arms, 0.15], handL: [-0.55, 0.3 + 0.9 * arms, 0.15] }),
         standA(HUGO, BUS.hugo, F, { look: BUS.malik, face: F_GRIN })]; }, world: () => ({ snow: { amount: 0.9 } }) },
   // 9 · "Il ressemble à un oignon."
-  { id: "9g", f0: 2252, f1: 2293, place: "A", cam: move(2252, 2293, [[14.15, 1.3, 1.65], [14.4, 1.15, 3.45], 38], [[14.2, 1.3, 1.8], [14.4, 1.15, 3.45], 36]),
+  { id: "9g", f0: 2252, f1: 2293, place: "A", cam: move(2252, 2293, [[13.9, 1.35, 0.6], [14.1, 1.1, 3.3], 42], [[13.95, 1.35, 0.85], [14.1, 1.1, 3.3], 40]),
     actors: (F) => [standA(MALIK_ONION, BUS.malik, F, { look: [14.15, 1.6], face: F_FLAT, handR: [0.62, 0.2, 0.05], handL: [-0.62, 0.2, 0.05] }), standA(HUGO, BUS.hugo, F, { look: BUS.malik, face: F_LAUGH(F) })],
     world: () => ({ snow: { amount: 0.9 } }) },
   // 10 · "À la maison, c'est la guerre du thermostat."
   { id: "10a", f0: 2293, f1: 2350, place: "B", cam: move(2293, 2350, [[-0.6, 1.75, 7.6], [-0.4, 1.1, 1.0], 48], [[-0.4, 1.65, 7.0], [-0.4, 1.1, 1.0], 48]),
     actors: (F) => [mother(F, F_ANGRY), standA(HUGO, LIVE.hugoWin, F, { look: LIVE.thermo, face: F_ANGRY }, 0)], world: () => ({ thermostat: 21 }) },
   // 10 · "Ta mère le pousse à vingt-trois degrés." close on the thermostat
-  { id: "10b", f0: 2350, f1: 2405, place: "B", cam: move(2350, 2405, [[1.25, 1.55, 1.5], [1.7, 1.45, 0.0], 34], [[1.35, 1.52, 1.35], [1.7, 1.47, 0.0], 32]),
+  { id: "10b", f0: 2350, f1: 2405, place: "B", cam: move(2350, 2405, [[0.95, 1.55, 1.45], [1.75, 1.42, 0.0], 40], [[1.05, 1.52, 1.3], [1.75, 1.44, 0.0], 38]),
     actors: (F) => [mother(F, F_PROUD, true)], world: (F) => ({ thermostat: F < 2368 ? 21 : F < 2384 ? 22 : 23 }) },
   // 10 · "Toi, tu as l'impression de vivre dans un four…"
   { id: "10c", f0: 2405, f1: 2470, place: "B", cam: move(2405, 2470, [[-1.55, 1.45, 3.3], [-2.35, 1.3, 0.9], 38], [[-1.7, 1.45, 3.1], [-2.35, 1.3, 0.9], 36]),
@@ -255,7 +255,7 @@ export const SHOTS: Shot[] = [
 ];
 
 // ---------- the bits of acting used above ----------
-const BED = SPOTS.bed, DUVET: Prop = { kind: "duvet", at: [BED.x - 0.35, BED.topY + 0.17, BED.z], size: [1.35, 0.22, 0.95] };
+const BED = SPOTS.bed, DUVET: Prop = { kind: "duvet", at: [BED.x - 0.35, BED.topY + 0.07, BED.z], size: [1.3, 0.12, 0.9] };
 /** Hugo sitting up in bed (legs under the duvet towards −x), his back on the pillow */
 function hugoInBed(F: number, face: Face): Actor {
   const at = D2([BED.x + 0.55, BED.z]), turn = -Math.PI / 2;
@@ -299,8 +299,8 @@ function malikCold(F: number, face: Face = F_COLD, words?: Word[]): Actor {
 }
 /** the mother at the thermostat (reaching it when `press`) */
 function mother(F: number, face: Face, press = false): Actor {
-  const at = LIVE.thermo, look: [number, number] = [-0.4, 6];
-  return standA(MOTHER, at, F, { look, face, turnOff: -0.35, handRAt: press ? handW([SPOTS.thermostat.x - 0.03, SPOTS.thermostat.y - 0.02 + 0.015 * Math.sin(Math.PI * ramp(F, 2362, 2372)) + 0.015 * Math.sin(Math.PI * ramp(F, 2378, 2388)), 0.12], 0) : undefined,
+  const at: [number, number] = press ? [SPOTS.thermostat.x + 0.55, 0.55] : LIVE.thermo, look: [number, number] = press ? [SPOTS.thermostat.x, 0] : [-0.4, 6];
+  return standA(MOTHER, at, F, { look, face, turnOff: press ? 0 : -0.35, handRAt: press ? handW([SPOTS.thermostat.x - 0.03, SPOTS.thermostat.y - 0.02 + 0.015 * Math.sin(Math.PI * ramp(F, 2362, 2372)) + 0.015 * Math.sin(Math.PI * ramp(F, 2378, 2388)), 0.12], 0) : undefined,
     handR: [0.48, 0.1, 0.12] }, 0);
 }
 /** the window war: Hugo opens (2470-), the mother shuts (2509-), Hugo opens again (2539-) */
@@ -324,14 +324,14 @@ function seated(m: CastMember, xM: number, F: number, face: Face, o: { handR?: V
 function sofa(F: number): Actor[] {
   return [seated(MOTHER, SOFA.x - 0.75, F, F_FLAT), seated(LEA, SOFA.x, F, F_GRIN, { headTurn: -0.5 }), seated(MAMIE, SOFA.x + 0.75, F, MAMIE.face)];
 }
-const plaids = (): Prop[] => [{ kind: "plaidA", at: [SOFA.x - 0.4, SOFA.seatY + 0.32, SOFA.z + 0.42], size: [1.3, 0.08, 0.7] }, { kind: "plaidB", at: [SOFA.x + 0.6, SOFA.seatY + 0.33, SOFA.z + 0.42], size: [1.0, 0.08, 0.7] }];
+const plaids = (): Prop[] => [{ kind: "plaidA", at: [SOFA.x - 0.4, SOFA.seatY + 0.2, SOFA.z + 0.5], size: [1.3, 0.05, 0.6] }, { kind: "plaidB", at: [SOFA.x + 0.6, SOFA.seatY + 0.21, SOFA.z + 0.5], size: [1.0, 0.05, 0.6] }];
 /** Hugo in the armchair with his ice cream (cone in his right hand, by his mouth when licking) */
 const ARM = SPOTS.armchair;
 let lastHugoArm: Actor | null = null;
 function hugoArmchair(F: number, licking: boolean): Actor {
   const at = D2([ARM.x + 0.05, ARM.z + 0.05]), turn = ARM.ry;
   const lick = licking ? Math.sin(Math.PI * ((F % 40) / 40)) : 0;
-  const handR: V3 = licking ? [0.18, 1.32 + 0.06 * lick, 0.42] : [0.34, 0.45, 0.42];
+  const handR: V3 = licking ? [0.3, 0.95 + 0.1 * lick, 0.5] : [0.3, 0.6, 0.55];
   const face: Face = licking ? (lick > 0.6 ? { ...F_GRIN, mouth: "o" } : F_GRIN) : F >= 2846 && F < 2891 ? F_O : F_PROUD;
   const pose = sit({ at, turn, seatY: m2D(ARM.seatY + 0.08), floorY: 0, head: { turn: turn - 0.25, tilt: 0.02 }, handR, handL: [-0.36, 0.2, 0.42], face: { ...face, blink: blinkAt(F, BL) } });
   lastHugoArm = { id: "hugo", style: HUGO.style, pose, y: 0 }; return lastHugoArm;
@@ -346,8 +346,8 @@ function leaThief(F: number): Actor {
 /** the cone: in Hugo's right hand, then in Léa's after the theft */
 function cone(F: number): Prop[] {
   const h = hugoArmchair(F, F < 2846);
-  if (F >= 2846 && F >= 2829) { const l = leaThief(F); const p = handOf(l, "R"); return [{ kind: "cone", at: [p[0], p[1] + 0.06, p[2]], s: 1 }]; }
-  const p = handOf(h, "R"); return [{ kind: "cone", at: [p[0], p[1] + 0.06, p[2]], s: 1 }];
+  if (F >= 2846 && F >= 2829) { const l = leaThief(F); const p = handOf(l, "R"); return [{ kind: "cone", at: [p[0], p[1] + 0.08, p[2]], s: 1.7 }]; }
+  const p = handOf(h, "R"); return [{ kind: "cone", at: [p[0], p[1] + 0.08, p[2]], s: 1.7 }];
 }
 void lastHugoArm;
 

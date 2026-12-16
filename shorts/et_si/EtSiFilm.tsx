@@ -48,7 +48,7 @@ function propMesh(p: Prop): THREE.Object3D {
   const s = p.s ?? 1;
   if (p.kind === "ball" || p.kind === "lump") { const o = new THREE.Mesh(new THREE.SphereGeometry(s, 12, 8), PM.snow); if (p.kind === "lump") o.scale.set(1.2, 0.8, 1); o.position.set(...p.at); o.castShadow = true; return o; }
   if (p.kind === "cone") { const g = new THREE.Group(); const c = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.14, 12), PM.wafer); c.rotation.x = Math.PI; c.position.y = -0.02; g.add(c);
-    const b = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), PM.vanilla); b.position.y = 0.06; g.add(b); g.position.set(...p.at); return g; }
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), PM.vanilla); b.position.y = 0.06; g.add(b); g.scale.setScalar(s); g.position.set(...p.at); return g; }
   const sz = p.size ?? [1, 0.1, 1], o = new THREE.Mesh(new THREE.BoxGeometry(...sz), p.kind === "duvet" ? PM.duvet : p.kind === "plaidA" ? PM.plaidA : PM.plaidB);
   o.position.set(...p.at); o.castShadow = true; o.receiveShadow = true; return o;
 }
