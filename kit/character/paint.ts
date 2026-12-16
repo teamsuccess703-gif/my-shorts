@@ -191,7 +191,7 @@ export function blobTex(): THREE.Texture {
 }
 
 /** Face mark: at most one per character (sheet §12). side: +1 = the character's left eye (right of the image). */
-export type Mark = { t: "scar" | "slash" | "patch" | "noEye" | "slashV"; side: 1 | -1 } | { t: "mustache" } | { t: "stitched" };   // slashV: vertical scar over the eye (opens with face.markEye); stitched: horizontal stitched scar under the eyes
+export type Mark = { t: "scar" | "slash" | "patch" | "noEye" | "slashV"; side: 1 | -1 } | { t: "mustache" } | { t: "stitched" } | { t: "glasses" };   // glasses: two round rims and a bridge around the eyes; slashV: vertical scar over the eye (opens with face.markEye); stitched: horizontal stitched scar under the eyes
 type Ctx = CanvasRenderingContext2D;
 /** Brush stroke with pressure: thick in the middle and thin at the ends (sheet §3: only the face features taper). */
 function penStroke(x: Ctx, ax: number, ay: number, cx: number, cy: number, bx: number, by: number, w: number) {
@@ -230,8 +230,13 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
   if (mark && mark.t === "patch") { // the patch strap crosses the head
     const ex = dx + (mark.side * sep) / 2; x.lineWidth = 0.02; x.beginPath(); x.moveTo(ex - mark.side * 0.8, ey - 0.3); x.lineTo(ex + mark.side * 0.4, ey + 0.15); x.stroke();
   }
+  if (mark && mark.t === "glasses") { // round rims around the eyes, a bridge between them; they slide and squash with the face
+    x.save(); x.lineWidth = 0.02;
+    for (const side of [-1, 1]) { x.beginPath(); x.ellipse(dx + (side * sep) / 2, ey + 0.01, 0.105 * comp, 0.092, 0, 0, Math.PI * 2); x.stroke(); }
+    x.beginPath(); x.moveTo(dx - sep / 2 + 0.105 * comp, ey - 0.005); x.quadraticCurveTo(dx, ey - 0.03, dx + sep / 2 - 0.105 * comp, ey - 0.005); x.stroke(); x.restore();
+  }
   for (const side of [-1, 1]) {
-    const ex = dx + (side * sep) / 2, m = mark && mark.t !== "mustache" && mark.t !== "stitched" && mark.side === side ? mark.t : null;
+    const ex = dx + (side * sep) / 2, m = mark && mark.t !== "mustache" && mark.t !== "stitched" && mark.t !== "glasses" && mark.side === side ? mark.t : null;
     if (m === "noEye") continue;
     x.save(); x.translate(ex, ey); x.scale(comp, 1);
     if (m === "patch") { x.beginPath(); x.ellipse(0, 0.005, 0.1, 0.09, 0, 0, Math.PI * 2); x.fill(); x.restore(); continue; }

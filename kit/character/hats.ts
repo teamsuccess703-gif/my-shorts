@@ -6,7 +6,8 @@ import type { V3 } from "./skeleton";
 
 export type Hat =
   | { t: "straw"; color: string; band: string }
-  | { t: "tricorn"; color: string; trim: string };
+  | { t: "tricorn"; color: string; trim: string }
+  | { t: "beanie"; color: string; cuff: string; pom?: string };   // knitted winter bonnet: a dome over the head, a rolled cuff at the brow and a pompom on top
 /** Hair: a cap that reaches `theta` at the front (rad from the crown) with a spiky fringe and covers down to the nape at the back; `tufts` = spikes with volume; `fall` = long lock that drops over one eye. */
 export interface Hair { color: string; theta: number; amp?: number; spikes?: number; tufts?: number; vol?: number; fall?: { phi: number; width: number; length: number } }
 
@@ -46,6 +47,17 @@ export function makeHat(o: Hat, light: V3): THREE.Object3D {
     const band = new THREE.Mesh(new THREE.CylinderGeometry(0.428, 0.445, 0.11, 48, 1, true), painted(o.band, light)); band.position.y = 0.13; g.add(band);
     for (const [yy, rr] of [[0.185, 0.426], [0.075, 0.448]]) { const a = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.012, 6, 56).rotateX(Math.PI / 2), ink); a.position.y = yy; g.add(a); }
     g.position.y = 0.235; g.rotation.x = -0.13;
+  } else if (o.t === "beanie") {
+    // dome hugging the head (R 0.5) down to the brow, then a thicker rolled cuff; profile from the crown outwards
+    const dome: P2[] = []; for (let i = 0; i <= 10; i++) { const t = (i / 10) * 1.02; dome.push([0.535 * Math.sin(t), 0.5 * Math.cos(t) + 0.03]); }
+    const BEAN: P2[] = [...dome, [0.565, 0.275], [0.585, 0.2], [0.58, 0.1], [0.555, 0.055], [0.5, 0.05]];
+    g.add(new THREE.Mesh(lathe(dome, 56), painted(o.color, light, [0.78, 0.62, 0.66])), new THREE.Mesh(lathe(inflate(BEAN, 0.04), 56), inner));
+    const cuffP: P2[] = [[0.455, 0.29], [0.565, 0.275], [0.585, 0.2], [0.58, 0.1], [0.555, 0.055], [0.5, 0.05]];
+    g.add(new THREE.Mesh(lathe(cuffP, 56), painted(o.cuff, light, [0.78, 0.62, 0.66])));
+    const seam = new THREE.Mesh(new THREE.TorusGeometry(0.505, 0.012, 6, 56).rotateX(Math.PI / 2), ink); seam.position.y = 0.282; g.add(seam);
+    const pom = new THREE.Mesh(new THREE.SphereGeometry(0.15, 20, 14), painted(o.pom ?? o.cuff, light, [0.8, 0.66, 0.7])); pom.position.y = 0.6; g.add(pom);
+    const pomInk = new THREE.Mesh(new THREE.SphereGeometry(0.15 + 0.035, 20, 14), inner); pomInk.position.y = 0.6; g.add(pomInk);
+    g.position.y = 0.0; g.rotation.x = -0.12;
   } else {
     g.add(new THREE.Mesh(lathe(TRI, 72, modTri), painted(o.color, light, [0.66, 0.6, 0.78])), new THREE.Mesh(lathe(inflate(TRI, 0.04), 72, modTri), inner));
     const pts: THREE.Vector3[] = [];
