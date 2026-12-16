@@ -28,7 +28,7 @@ const iceTex = () => {
   const S = 2048, c = document.createElement("canvas"); c.width = c.height = S; const g = c.getContext("2d")!;
   g.fillStyle = "#cfe9f8"; g.fillRect(0, 0, S, S);
   for (let i = 0; i < 60; i++) { const x = rnd(i) * S, y = rnd(i + 50) * S, r = 120 + rnd(i + 9) * 380;
-    const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, i % 3 ? "rgba(255,255,255,0.55)" : "rgba(120,185,225,0.35)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+    const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, i % 3 ? "rgba(255,255,255,0.5)" : "rgba(160,210,238,0.3)"); gr.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
   g.strokeStyle = "rgba(255,255,255,0.9)"; g.lineCap = "round"; g.lineJoin = "round";
   for (let i = 0; i < 14; i++) { let x = rnd(i + 100) * S, y = rnd(i + 200) * S; g.lineWidth = 2 + rnd(i + 300) * 3; g.beginPath(); g.moveTo(x, y);
@@ -66,7 +66,7 @@ export const mountVillage = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   iceShape.holes.push(hole);
   const iceGeo = new THREE.ShapeGeometry(iceShape, 4); iceGeo.rotateX(-Math.PI / 2);   // shape (x, y) → world (x, −y): y = −z
   { const uv = iceGeo.attributes.uv, p = iceGeo.attributes.position; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 100, p.getZ(i) / 100); }
-  const ice = new THREE.Mesh(iceGeo, new THREE.MeshStandardMaterial({ map: iceTex(), color: "#f2fbff", roughness: 0.45, metalness: 0.0, side: THREE.DoubleSide }));
+  const ice = new THREE.Mesh(iceGeo, new THREE.MeshStandardMaterial({ map: iceTex(), color: "#ffffff", roughness: 0.4, metalness: 0.0, emissive: "#9fcdea", emissiveIntensity: 0.22, side: THREE.DoubleSide }));   // a little glow of its own: ice is lit through, never grey
   ice.position.y = ICE_Y; ice.receiveShadow = true; ice.userData.noInk = true; root.add(ice);
   const water = new THREE.Mesh(new THREE.PlaneGeometry(SWIM_HOLE.x1 - SWIM_HOLE.x0 + 1, SWIM_HOLE.z1 - SWIM_HOLE.z0 + 1), new THREE.MeshStandardMaterial({ color: "#1f4f7c", roughness: 0.08, metalness: 0.2 }));
   water.rotation.x = -Math.PI / 2; water.position.set((SWIM_HOLE.x0 + SWIM_HOLE.x1) / 2, ICE_Y - 0.12, (SWIM_HOLE.z0 + SWIM_HOLE.z1) / 2); water.userData.noInk = true; root.add(water);
@@ -160,10 +160,13 @@ export const mountVillage = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   // mountains: far all around the lake and behind the village (faceted cones, white tops)
   // a ring of peaks 450-650 m away (the fog turns them blue), each with a white top that follows its cone
   const mRock = flatPaint("#7d93bd", 0.95), mRock2 = flatPaint("#6b80a8", 0.95);
+  // (their own builder, WITHOUT cast shadow: with the low winter sun they threw a huge band of shadow over the lake)
+  const M = new Builder();
   const mtn = (x: number, z: number, r: number, h: number, k: number) => { const ry = rnd(k) * 3;
-    A.cyl(r, h, k % 2 ? mRock : mRock2, x, h / 2 - 4, z, [0, ry, 0], 7, 0); A.cyl(r * 0.36, h * 0.36, mSnow, x, h - 4 - h * 0.18 + 0.4, z, [0, ry, 0], 7, 0); };
+    M.cyl(r, h, k % 2 ? mRock : mRock2, x, h / 2 - 4, z, [0, ry, 0], 7, 0); M.cyl(r * 0.36, h * 0.36, mSnow, x, h - 4 - h * 0.18 + 0.4, z, [0, ry, 0], 7, 0); };
   for (let k = 0; k < 22; k++) { const a = (k / 22) * Math.PI * 2 + rnd(k) * 0.2, d = 470 + rnd(k + 40) * 180;
     mtn(Math.cos(a) * d, Math.sin(a) * d, 70 + rnd(k + 80) * 60, 70 + rnd(k + 120) * 90, k); }
+  root.add(M.done(false));
 
   const set = A.done();
   root.add(set);
