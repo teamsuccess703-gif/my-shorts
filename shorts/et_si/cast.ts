@@ -51,7 +51,7 @@ export const MAMIE: CastMember = {
   style: { ...BASE, width: 1.1, seed: 53, size: 0.94,
     clothes: [{ t: "plain", color: "#B5476A" }, { t: "open", s0: 0.0, s1: 1.28, a0: 0.18, a1: 0.24, inner: "#F4F1EA" },
       { t: "buttons", ang: 0.3, s0: 0.3, s1: 1.0, n: 4, r: 0.035, color: "#F0D9A8" }, { t: "band", s0: 0.0, s1: 0.1, color: "#963655" }],
-    hat: null, hair: { color: "#EEF0F5", theta: 0.9, vol: 0.1, tufts: 3 }, mark: { t: "glasses" } },
+    hat: null, hair: { color: "#EEF0F5", theta: 0.88, vol: 0.12, spikes: 10, amp: 0.05 }, mark: { t: "glasses" } },
   face: { eyes: "arc", mouth: "smile", brows: { ang: 0.05, height: 0.03 }, eyesY: 0.03 },
 };
 
