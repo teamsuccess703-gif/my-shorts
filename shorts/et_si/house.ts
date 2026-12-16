@@ -91,7 +91,7 @@ export const mountHouse = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   sideWall(ROOMS.living.x0, mWallK, mWallL, [3.0, 4.0]); sideWall(ROOMS.bedroom.x0, mWallL, mWallB, [3.2, 4.2]);
   A.box(17.6, 0.1, 0.25, mCut, -0.5, H + 0.05, -0.05, 0);                                       // top edge of the back wall
   // the view outside (unlit painting) behind the back wall
-  const view = new THREE.Mesh(new THREE.PlaneGeometry(26, 6.5), outside()); view.position.set(-0.5, 1.2, -1.6); view.userData.noInk = true; root.add(view);
+  const view = new THREE.Mesh(new THREE.PlaneGeometry(18, 4.5), outside()); view.position.set(-0.5, 1.4, -1.0); view.scale.y = 0.67; view.userData.noInk = true; root.add(view);
 
   // ---------- KITCHEN ----------
   { const k = ROOMS.kitchen;
