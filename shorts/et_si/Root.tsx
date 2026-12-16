@@ -3,6 +3,7 @@ import React from "react";
 import { Composition } from "remotion";
 import { Decor, DECOR_VIEWS } from "./Decor";
 import { CastSheet, CAST_VIEWS } from "./CastSheet";
+import { DecorHouse, HOUSE_VIEWS } from "./DecorHouse";
 import { FPS, WIDTH, HEIGHT } from "./layout";
 
 export const Root: React.FC = () => (
@@ -10,6 +11,7 @@ export const Root: React.FC = () => (
     {/* stop 3: set A (village + frozen lake) alone, one view per frame */}
     <Composition id="DecorA" component={Decor} durationInFrames={DECOR_VIEWS.length} fps={FPS} width={WIDTH} height={HEIGHT} />
     {/* stop 4: the cast lined up in the street (frame 0 front, frame 1 three-quarter) */}
-    <Composition id="Cast" component={CastSheet} durationInFrames={CAST_VIEWS.length} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="DecorB" component={DecorHouse} durationInFrames={HOUSE_VIEWS.length} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Composition id="Cast"component={CastSheet} durationInFrames={CAST_VIEWS.length} fps={FPS} width={WIDTH} height={HEIGHT} />
   </>
 );
