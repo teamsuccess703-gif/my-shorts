@@ -43,7 +43,7 @@ export const mountVillage = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   PAL.skyTop.set("#4a7fc6"); PAL.horizon.set("#d7e4f2"); PAL.shadow.set("#5a7fc0");
   const L = mountLight(scene, gl, PAL, { sun: [-0.55, 0.42, -0.62], strength: 2.6, fill: 0.55, warm: "#ffe2bd", soft: 1.6, skyCol: "#a9c6ff", groundCol: "#f2f5fb" });
   paintedSky(scene, PAL, L.sunDir, { halo: 0.7 }); fog(scene, PAL, 80, 900);
-  const root = new THREE.Group(); scene.add(root); L.sun.castShadow = false;
+  const root = new THREE.Group(); scene.add(root);
 
   // ---------- snow ground ----------
   const gGeo = new THREE.PlaneGeometry(520, 520, 260, 260); gGeo.rotateX(-Math.PI / 2);
@@ -179,7 +179,7 @@ export const mountVillage = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   sign(signMat("ARRÊT", "#2c5fa8", "#ffffff", 384, 160, 70), 0.9, 0.38, [BUS_STOP.x + 2.2, groundAt(BUS_STOP.x, BUS_STOP.z) + 2.4, BUS_STOP.z - 0.35]);
   const danger = signMat("GLACE\nDANGEREUSE", "#ffffff", "#c62828", 512, 300, 80);
   [[-6, 0.4], [3, -0.2], [13, 0.3], [24, -0.3]].forEach(([x, ry]) => { const z = shoreAt(x) - 1.6; sign(danger, 1.3, 0.76, [x, groundAt(x, z), z], Math.PI + ry, 0.9); });
-  inkOutline(root, { width: 0.03, min: 1.5, max: 5 });
+  /* inkOutline off (debug) */
 
   const tmp = new THREE.Vector3();
   return { root, L, PAL, ice, water,
