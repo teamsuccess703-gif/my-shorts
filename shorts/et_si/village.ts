@@ -27,12 +27,18 @@ const iceTex = () => {
   // one tile ≈ 100 m (no visible repetition near the village): wide soft patches of snow dust and clear blue ice, a few long cracks
   const S = 2048, c = document.createElement("canvas"); c.width = c.height = S; const g = c.getContext("2d")!;
   g.fillStyle = "#cfe9f8"; g.fillRect(0, 0, S, S);
-  for (let i = 0; i < 60; i++) { const x = rnd(i) * S, y = rnd(i + 50) * S, r = 120 + rnd(i + 9) * 380;
-    const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, i % 3 ? "rgba(255,255,255,0.5)" : "rgba(160,210,238,0.3)"); gr.addColorStop(1, "rgba(0,0,0,0)");
-    g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  // TILEABLE: every patch and crack is also drawn shifted by ±S, so what leaves one edge comes back on the other
+  // (cut patches made a straight light/dark seam across the lake where the texture repeats)
+  const OFF = [-S, 0, S];
+  for (let i = 0; i < 60; i++) { const x0 = rnd(i) * S, y0 = rnd(i + 50) * S, r = 120 + rnd(i + 9) * 380;
+    for (const ox of OFF) for (const oy of OFF) { const x = x0 + ox, y = y0 + oy;
+      const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, i % 3 ? "rgba(255,255,255,0.5)" : "rgba(160,210,238,0.3)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); } }
   g.strokeStyle = "rgba(255,255,255,0.9)"; g.lineCap = "round"; g.lineJoin = "round";
-  for (let i = 0; i < 14; i++) { let x = rnd(i + 100) * S, y = rnd(i + 200) * S; g.lineWidth = 2 + rnd(i + 300) * 3; g.beginPath(); g.moveTo(x, y);
-    for (let k = 0; k < 9; k++) { x += (rnd(i * 7 + k) - 0.5) * 220; y += (rnd(i * 7 + k + 99) - 0.5) * 220; g.lineTo(x, y); } g.stroke(); }
+  for (let i = 0; i < 14; i++) { const pts: [number, number][] = []; let x = rnd(i + 100) * S, y = rnd(i + 200) * S; pts.push([x, y]);
+    for (let k = 0; k < 9; k++) { x += (rnd(i * 7 + k) - 0.5) * 220; y += (rnd(i * 7 + k + 99) - 0.5) * 220; pts.push([x, y]); }
+    g.lineWidth = 2 + rnd(i + 300) * 3;
+    for (const ox of OFF) for (const oy of OFF) { g.beginPath(); pts.forEach(([px, py], k) => (k ? g.lineTo(px + ox, py + oy) : g.moveTo(px + ox, py + oy))); g.stroke(); } }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 };
 
@@ -179,7 +185,7 @@ export const mountVillage = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   sign(signMat("ARRÊT", "#2c5fa8", "#ffffff", 384, 160, 70), 0.9, 0.38, [BUS_STOP.x + 2.2, groundAt(BUS_STOP.x, BUS_STOP.z) + 2.4, BUS_STOP.z - 0.35]);
   const danger = signMat("GLACE\nDANGEREUSE", "#ffffff", "#c62828", 512, 300, 80);
   [[-6, 0.4], [3, -0.2], [13, 0.3], [24, -0.3]].forEach(([x, ry]) => { const z = shoreAt(x) - 1.6; sign(danger, 1.3, 0.76, [x, groundAt(x, z), z], Math.PI + ry, 0.9); });
-  /* inkOutline off (debug) */
+  inkOutline(root, { width: 0.03, min: 1.5, max: 5 });
 
   const tmp = new THREE.Vector3();
   return { root, L, PAL, ice, water,
