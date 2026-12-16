@@ -56,3 +56,22 @@ export const MAMIE: CastMember = {
 };
 
 export const CAST = [MAMIE, MOTHER, HUGO, LEA, MALIK];
+
+// ---------- costume changes (same characters, other clothes) ----------
+/** Hugo in striped pyjamas (scene 6, barefoot in the snow) */
+export const HUGO_PJ: CastMember = { ...HUGO, id: "hugoPJ", style: { ...HUGO.style, clothes: [{ t: "stripes", a: "#5b8fd6", b: "#eef3fb" }, { t: "band", s0: 1.14, s1: 1.26, color: "#3f6fb8" }] } };
+/** Hugo wearing the red jacket he only puts on for his mother (open over the orange T-shirt) */
+export const HUGO_JACKET: CastMember = { ...HUGO, id: "hugoJ", style: { ...HUGO.style, width: 1.06, clothes: [{ t: "plain", color: "#B8312F" }, { t: "open", s0: 0.0, s1: 1.28, a0: 0.2, a1: 0.3, inner: "#F28A2A" }] } };
+/** Malik "the onion": Hugo's red jacket over his green down jacket */
+export const MALIK_ONION: CastMember = { ...MALIK, id: "malikO", style: { ...MALIK.style, width: 1.42, clothes: [{ t: "plain", color: "#B8312F" }, { t: "open", s0: 0.0, s1: 1.28, a0: 0.24, a1: 0.32, inner: "#3E9B55" }, { t: "band", s0: 1.12, s1: 1.26, color: "#3E9B55" }] } };
+
+// ---------- extras: villagers wrapped up, kids of the snowball fight ----------
+const extra = (id: string, seed: number, coat: string, hat: string, cuff: string, skin = SKIN, size = 1): CastMember => ({ id,
+  style: { ...BASE, skin, width: 1.2, seed, size, clothes: [{ t: "plain", color: coat }, { t: "band", s0: 1.06, s1: 1.26, color: cuff }, { t: "buttons", ang: 0, s0: 0.3, s1: 0.95, n: 3, r: 0.035, color: "#2a2a30" }],
+    hat: { t: "beanie", color: hat, cuff, pom: hat }, hair: { color: "#3a2a20", theta: 1.25 } },
+  face: { eyes: "moon", lid: 0.5, mouth: "line", brows: { ang: 0.1, height: 0.02 }, eyesY: 0.03 } });
+export const VILLAGER_A = extra("villA", 61, "#6b4a35", "#8a8f99", "#3f6fb8");
+export const VILLAGER_B = extra("villB", 67, "#2c3e66", "#f2efe6", "#e0b13c", "#d9a07a");
+export const VILLAGER_C = extra("villC", 71, "#5a7a4a", "#c95f8a", "#f2efe6", SKIN, 0.95);
+export const KID_A = extra("kidA", 73, "#e0b13c", "#3f6fb8", "#2c3e66", SKIN, 0.82);
+export const KID_B = extra("kidB", 79, "#3f9bb8", "#e86a1e", "#f2efe6", "#b97a52", 0.8);

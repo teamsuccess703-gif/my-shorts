@@ -61,7 +61,8 @@ export const mountHouse = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   A.box(ROOMS.kitchen.x1 - ROOMS.kitchen.x0, 0.02, D, mTiles, (ROOMS.kitchen.x0 + ROOMS.kitchen.x1) / 2, 0.01, D / 2, 0);
   A.box(ROOMS.bedroom.x0 - ROOMS.living.x0 + 5, 0.02, D, mFloor, (ROOMS.living.x0 + ROOMS.bedroom.x1) / 2, 0.01, D / 2, 0);
   /** back wall of one room, holes for the windows [centre x, width, height, sill] */
-  const backWall = (x0: number, x1: number, m: THREE.Material, wins: [number, number, number, number][]) => {
+  const openable: { cx: number; w: number; h: number; sill: number }[] = [];
+  const backWall = (x0: number, x1: number, m: THREE.Material, wins: [number, number, number, number][], canOpen = false) => {
     const z = -T / 2; let x = x0;
     for (const [cx, w, h, sill] of [...wins].sort((a, b) => a[0] - b[0])) {
       const a = cx - w / 2, b = cx + w / 2;
@@ -70,7 +71,8 @@ export const mountHouse = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
       // frame, cross bars, sill
       A.box(w + 0.12, 0.08, 0.1, mFrame, cx, sill, 0.02, 0.01); A.box(w + 0.12, 0.08, 0.1, mFrame, cx, sill + h, 0.02, 0.01);
       A.box(0.08, h, 0.1, mFrame, a, sill + h / 2, 0.02, 0.01); A.box(0.08, h, 0.1, mFrame, b, sill + h / 2, 0.02, 0.01);
-      A.box(0.05, h, 0.05, mFrame, cx, sill + h / 2, -0.03, 0); A.box(w, 0.05, 0.05, mFrame, cx, sill + h * 0.55, -0.03, 0);
+      if (canOpen) openable.push({ cx, w, h, sill });   // two casements that swing into the room (built below, not merged)
+      else { A.box(0.05, h, 0.05, mFrame, cx, sill + h / 2, -0.03, 0); A.box(w, 0.05, 0.05, mFrame, cx, sill + h * 0.55, -0.03, 0); }
       A.box(w + 0.3, 0.06, 0.22, mFrame, cx, sill - 0.04, 0.08, 0.01);
       x = b;
     }
@@ -78,8 +80,8 @@ export const mountHouse = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
     A.box(x1 - x0, 0.1, 0.03, mSkirt, (x0 + x1) / 2, 0.05, 0.015, 0);                       // skirting board
   };
   backWall(ROOMS.kitchen.x0, ROOMS.kitchen.x1, mWallK, [[-7.4, 1.1, 0.95, 1.2]]);
-  backWall(ROOMS.living.x0, ROOMS.living.x1, mWallL, [[-2.9, 1.4, 1.3, 0.85]]);
-  backWall(ROOMS.bedroom.x0, ROOMS.bedroom.x1, mWallB, [[SPOTS.bedroomWindow.x, 1.5, 1.4, 0.85]]);
+  backWall(ROOMS.living.x0, ROOMS.living.x1, mWallL, [[-2.9, 1.4, 1.3, 0.85]], true);
+  backWall(ROOMS.bedroom.x0, ROOMS.bedroom.x1, mWallB, [[SPOTS.bedroomWindow.x, 1.5, 1.4, 0.85]], true);
   /** a wall across the house at x (from the back to the front), a doorway from zA to zB; the two faces get the two rooms' colours */
   const sideWall = (x: number, mL: THREE.Material, mR: THREE.Material, door?: [number, number]) => {
     const seg = (z0: number, z1: number, y0: number, y1: number) => { A.box(T / 2, y1 - y0, z1 - z0, mL, x - T / 4, (y0 + y1) / 2, (z0 + z1) / 2, 0); A.box(T / 2, y1 - y0, z1 - z0, mR, x + T / 4, (y0 + y1) / 2, (z0 + z1) / 2, 0); };
@@ -92,6 +94,16 @@ export const mountHouse = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   A.box(17.6, 0.1, 0.25, mCut, -0.5, H + 0.05, -0.05, 0);                                       // top edge of the back wall
   // the view outside (unlit painting) behind the back wall
   const view = new THREE.Mesh(new THREE.PlaneGeometry(18, 4.5), outside()); view.position.set(-0.5, 1.4, -1.0); view.scale.y = 0.67; view.userData.noInk = true; root.add(view);
+  // night over the view (evening scenes): a dark blue veil in front of the painting
+  const nightVeil = new THREE.Mesh(new THREE.PlaneGeometry(18, 3.2), new THREE.MeshBasicMaterial({ color: "#0e1838", transparent: true, opacity: 0, depthWrite: false })); nightVeil.position.set(-0.5, 1.4, -0.95); nightVeil.userData.noInk = true; root.add(nightVeil);
+  // the openable casements (living room [0], bedroom [1]): each half hinged on its outer side, glass + frame
+  const glassMat = new THREE.MeshStandardMaterial({ color: "#cfe6f5", transparent: true, opacity: 0.25, roughness: 0.05 });
+  const casements = openable.map(({ cx, w, h, sill }) => [-1, 1].map((s) => {
+    const hinge = new THREE.Group(); hinge.position.set(cx + s * w / 2, sill + h / 2, -0.02); root.add(hinge);
+    const pw = w / 2, fr = (ww: number, hh: number, x: number, y: number) => { const b = new THREE.Mesh(new THREE.BoxGeometry(ww, hh, 0.05), mFrame); b.position.set(x, y, 0); b.castShadow = true; hinge.add(b); };
+    fr(0.05, h, -s * pw, 0); fr(0.05, h, -s * 0.02, 0); fr(pw, 0.05, -s * pw / 2, h / 2 - 0.03); fr(pw, 0.05, -s * pw / 2, -h / 2 + 0.03); fr(pw, 0.04, -s * pw / 2, h * 0.05);
+    const gl2 = new THREE.Mesh(new THREE.PlaneGeometry(pw - 0.06, h - 0.06), glassMat); gl2.position.set(-s * pw / 2, 0, 0); gl2.userData.noInk = true; hinge.add(gl2);
+    return { hinge, s }; }));
 
   // ---------- KITCHEN ----------
   { const k = ROOMS.kitchen;
@@ -179,6 +191,12 @@ export const mountHouse = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   setThermostat(21);
   inkOutline(root, { width: 0.012, min: 1.4, max: 4.5 });
 
-  return { root, L, PAL, setThermostat,
+  const sun0 = L.sun.intensity, sky0 = L.sky.intensity;
+  /** window k (0 living room, 1 bedroom): 0 = shut, 1 = wide open (the casements swing into the room) */
+  const setWindow = (k: number, open: number) => casements[k]?.forEach(({ hinge, s }) => { hinge.rotation.y = s * open * 1.75; });
+  /** evening 0..1: the sun goes, warm lamp light stays, night behind the windows */
+  const setEvening = (e: number) => { L.sun.intensity = sun0 * (1 - 0.75 * e); L.sky.intensity = sky0 * (1 - 0.35 * e);
+    L.sun.color.set("#ffe6c4").lerp(new THREE.Color("#ffb46a"), e); (nightVeil.material as THREE.MeshBasicMaterial).opacity = 0.78 * e; };
+  return { root, L, PAL, setThermostat, setWindow, setEvening,
     update: (_F: number, cam: THREE.PerspectiveCamera) => { L.fit(cam, 20, 6); INK.color.set("#2a1e1a"); } };
 };
