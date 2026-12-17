@@ -903,13 +903,13 @@ const SHOTS4: Shot[] = [
   { id: "30b", f0: 11088, f1: 11128, place: "A", cam: faceCam(leaLake, 11088, 11128, { d: [4.2, 3.8], side: 0.8, ty: 1.0, fov: 38 }),
     actors: (F) => [hugoLake(F), leaLake(F)], props: (F) => lakeProps(F, true), world: () => GREY },
   // 30 · "Là-bas, près du bord, un petit chien noir est coincé sur la glace."
-  { id: "30c", f0: 11128, f1: 11240, place: "A", cam: move(11128, 11240, [[-1.6, 1.95, 14.7], [1.5, ICE_Y + 0.3, 23.4], 32], [[-1.5, 1.9, 14.9], [1.5, ICE_Y + 0.3, 23.4], 29]),
+  { id: "30c", f0: 11128, f1: 11240, place: "A", cam: move(11128, 11240, [[-2.6, 1.6, 15.6], [1.5, ICE_Y + 0.3, 23.4], 26], [[-2.5, 1.6, 15.8], [1.5, ICE_Y + 0.3, 23.4], 23]),
     actors: (F) => [hugoLake(F), leaLake(F)], props: (F) => lakeProps(F, true), world: () => GREY },
   // 30 · "Il jappe, il tremble."
   { id: "30d", f0: 11240, f1: 11286, place: "A", cam: move(11240, 11286, [[0.9, ICE_Y + 0.55, 22.0], [1.5, ICE_Y + 0.35, 23.4], 34], [[1.0, ICE_Y + 0.5, 22.2], [1.5, ICE_Y + 0.35, 23.4], 32]),
     actors: () => [], props: (F) => lakeProps(F, false), world: () => GREY },
   // 30 · "Léa ne réfléchit pas. Elle s'avance."
-  { id: "30e", f0: 11286, f1: 11349, place: "A", cam: move(11286, 11349, [[3.6, 1.25, 16.6], [0.4, 0.2, 18.2], 46], [[3.4, 1.25, 16.8], [0.6, 0.1, 18.6], 44]),
+  { id: "30e", f0: 11286, f1: 11349, place: "A", cam: move(11286, 11349, [[1.6, 0.9, 21.5], [0.3, 0.3, 17.0], 46], [[1.6, 0.9, 21.3], [0.4, 0.3, 17.4], 44]),
     actors: (F) => [hugoLake(F), leaLake(F)], props: (F) => lakeProps(F, true), world: () => GREY },
   // 30 · "Un pas. Deux pas."
   { id: "30f", f0: 11349, f1: 11389, place: "A", cam: move(11349, 11389, [[2.2, ICE_Y + 0.45, 20.6], [0.8, ICE_Y + 0.35, 18.4], 42], [[2.2, ICE_Y + 0.45, 20.8], [0.9, ICE_Y + 0.35, 19.2], 42]),
@@ -946,7 +946,7 @@ const SHOTS4: Shot[] = [
   // 34 · "Pour toi, l'eau ne fera pas mal. Pas de choc, pas de panique, pas de souffle coupé. C'est ton seul avantage."
   { id: "34d", f0: 12545, f1: 12726, place: "A", cam: faceCam((F) => hugoEdge(F), 12545, 12726, { d: [3.2, 2.6], side: 0.4 }), actors: (F) => [hugoEdge(F, F >= 12688 ? F_ANGRY : F_FLAT)], props: (F) => lakeProps(F, true), world: () => GREY },
   // 34 · "Mais ton corps gèlera quand même. Et tu ne sentiras pas le moment où tes mains arrêteront de t'obéir."
-  { id: "34e", f0: 12726, f1: 12882, place: "A", cam: (F) => { const a = hugoEdge(12726, F_FLAT, { handR: [0.25, 0.8, 0.55], handL: [-0.25, 0.8, 0.55] }); return { pos: ptOf(a, [0.9, 2.2, -1.5]), target: ptOf(a, [0, 0.75, 0.55]), fov: mix(42, 36, ramp(F, 12726, 12882)), roll: 0 }; },
+  { id: "34e", f0: 12726, f1: 12882, place: "A", cam: (F) => { const a = hugoEdge(12726, F_FLAT, { handR: [0.25, 0.8, 0.55], handL: [-0.25, 0.8, 0.55] }); return { pos: ptOf(a, [0.3, 1.0, 2.6]), target: ptOf(a, [0, 0.85, 0.5]), fov: mix(42, 36, ramp(F, 12726, 12882)), roll: 0 }; },
     actors: (F) => [hugoEdge(F, F_FLAT, { handR: [0.25, 0.8, 0.55], handL: [-0.25, 0.8, 0.55] })], props: (F) => lakeProps(F, true), world: () => GREY },
   // 35 · "Tu enlèves ton manteau."
   { id: "35a", f0: 12882, f1: 12917, place: "A", cam: faceCam((F) => hugoEdge(F), 12882, 12917, { d: [5.4, 5.0], ty: 0.8, side: 1.2, fov: 42 }), actors: (F) => [coatOff(F)], props: (F) => [...lakeProps(F), ...coatProp(F)], world: () => GREY },
@@ -987,7 +987,7 @@ const SHOTS4: Shot[] = [
   { id: "38a", f0: 13685, f1: 13775, place: "A", cam: move(13685, 13775, [[1.0, 1.45, 13.3], [-0.2, 0.75, 16.5], 44], [[0.85, 1.45, 13.6], [-0.2, 0.75, 16.5], 42]),
     actors: (F) => [leaBank(F), hugoBank(F)], props: (F) => [dogOnIce(F), ...hole(F)], world: () => GREY },
   // 38 · "Tant mieux. Trembler, c'est son corps qui se bat."
-  { id: "38b", f0: 13775, f1: 13847, place: "A", cam: faceCam((F) => leaBank(13775, { look: [-0.6, 13] }), 13775, 13847, { d: [3.4, 2.9], side: -0.3 }), actors: (F) => [leaBank(F, { look: [-0.6, 13] }), hugoBank(F)], props: (F) => [dogOnIce(F), ...hole(F)], world: () => GREY },
+  { id: "38b", f0: 13775, f1: 13847, place: "A", cam: faceCam((F) => leaBank(13775, { look: [-0.6, 13] }), 13775, 13847, { d: [3.4, 2.9], side: 0.7 }), actors: (F) => [leaBank(F, { look: [-0.6, 13], face: F_SAD }), hugoBank(F)], props: (F) => [dogOnIce(F), ...hole(F)], world: () => GREY },
   // 38 · "Mais elle est trempée, et personne n'a rien de sec."
   { id: "38c", f0: 13847, f1: 13925, place: "A", cam: move(13847, 13925, [[3.4, 2.0, 13.0], [-0.4, 0.5, 16.4], 48], [[3.1, 1.9, 13.2], [-0.4, 0.5, 16.4], 46]),
     actors: (F) => [leaBank(F), hugoBank(F), ...bankFolk(F)], props: (F) => [dogOnIce(F), ...hole(F)], world: () => GREY },
