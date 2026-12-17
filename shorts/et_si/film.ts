@@ -829,10 +829,10 @@ const bubbles = (F: number, from: (F: number) => Actor): Prop[] => Array.from({ 
   return { kind: "ball" as const, at: [h[0] + 0.15 * Math.sin(i * 2.1 + F / 10), Math.min(-0.05, h[1] + age * 1.8), h[2] + 0.12 * Math.cos(i * 1.3)] as V3, s: 0.025 + 0.02 * (i % 3), color: "#d8f2ff" }; });
 
 // 37 · pulled out
-const LEA_OUT: [number, number] = [0.5, 19.5], HUGO_OUT: [number, number] = [1.6, 19.4];
+const LEA_OUT: [number, number] = [0.5, 19.5], HUGO_UP: [number, number] = [1.6, 19.4];
 const leaRise = (F: number) => { const t = ramp(F, 13565, 13612), at: [number, number] = [mix(HOLE[0] - 0.2, LEA_OUT[0], t), mix(HOLE[1] - 0.1, LEA_OUT[1], t)];
   return standA(LEA, at, F, { look: [at[0], at[1] - 3], face: F_COLD, skin: [COLD_SKIN, 0.4], handR: [0.45, 1.3, 0.3], handL: [-0.45, 1.3, 0.3] }, mix(mix(ICE_Y - 1.5, ICE_Y - 0.75, ramp(F, 13434, 13545)), ICE_Y, t)); };
-const hugoRise = (F: number) => { const t = ramp(F, 13630, 13676), at: [number, number] = [mix(HOLE[0] + 0.3, HUGO_OUT[0], t), mix(HOLE[1] + 0.15, HUGO_OUT[1], t)];
+const hugoRise = (F: number) => { const t = ramp(F, 13630, 13676), at: [number, number] = [mix(HOLE[0] + 0.3, HUGO_UP[0], t), mix(HOLE[1] + 0.15, HUGO_UP[1], t)];
   return standA(HUGO, at, F, { look: [at[0] - 1, at[1] - 3], face: F_DAZED, skin: [COLD_SKIN, 0.65], handR: [0.4, F < 13553 ? 1.55 : 1.2, 0.35], handL: [-0.4, F < 13553 ? 1.55 : 1.2, 0.35] }, mix(ICE_Y - 1.5, ICE_Y, t)); };
 const rescuers = (F: number, target: Actor) => { const h = ptOf(target, [0, 1.0, 0]);
   return [standA(VILLAGER_A, [HOLE[0] - 0.6, HOLE[1] - 0.95], F, { look: HOLE, face: F_SCREAM, lean: [0.05, 0.2], handRAt: handW([h[0] - 0.12, h[1], h[2]], ICE_Y), handLAt: handW([h[0] - 0.28, h[1] - 0.05, h[2]], ICE_Y) }, ICE_Y),
