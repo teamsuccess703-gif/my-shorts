@@ -13,9 +13,12 @@ import { mountHouse } from "./house";
 import { mountSki } from "./ski";
 import { mountHospital } from "./hospital";
 import { makeSnow } from "./snow";
+import { makeDog } from "./dog";
+import { palette, mountLight } from "../../kit/light";
+import { INK } from "../../kit/ink";
 import { WIDTH, HEIGHT } from "./layout";
 import { D_SCALE } from "./acting";
-import { Explain, Explain2, Explain3, Label, Alarm, Beep, Stamp, Night } from "./Explain";
+import { Explain, Explain2, Explain3, Explain4, Label, Alarm, Beep, Stamp, Night, Subscribe } from "./Explain";
 import { shotAt, CHUNKS, type Place, type World, type Prop } from "./film";
 
 type V3 = [number, number, number];
@@ -37,10 +40,30 @@ function mount(place: Place, scene: THREE.Scene, gl: THREE.WebGLRenderer): Mount
     const D = mountHospital(scene, gl);
     return { sun: [0.3, 0.85, 0.55], shadow: "#6a7a84", update: (F, cam, w) => D.update(F, cam, w.bpm ?? 72), site: () => ({ color: "#f8fbff", ambient: "#dfe8ee" }) };
   }
-  // A (and S / E fall back to the village until they are built)
+  if (place === "S") return mountUnder(scene, gl);
+  // A (and E falls back to the village)
   const V = mountVillage(scene, gl), snow = makeSnow(scene);
   return { sun: [-0.55, 0.42, -0.62], shadow: "#6f82ad",
-    update: (F, cam, w) => { V.update(F, cam); snow.update(F, cam, w.snow ?? { amount: 0 }); }, site: (w) => ({ color: lerpHex("#fff3e4", "#7d8fd0", w.night ?? 0), ambient: lerpHex("#cfdcf2", "#4a5688", w.night ?? 0) }) };
+    update: (F, cam, w) => { V.update(F, cam); snow.update(F, cam, w.snow ?? { amount: 0 }); const g = w.grey ?? 0, im = V.ice.material as THREE.MeshStandardMaterial; im.color.set(lerpHex("#ffffff", "#9aa2ab", g)); im.emissiveIntensity = 0.22 * (1 - 0.8 * g); }, site: (w) => ({ color: lerpHex("#fff3e4", "#7d8fd0", w.night ?? 0), ambient: lerpHex("#cfdcf2", "#4a5688", w.night ?? 0) }) };
+}
+
+/** set S: under the ice. The ice is the ceiling at y = 0 with the hole at the origin; dark blue water, a shaft of light through the hole */
+function mountUnder(scene: THREE.Scene, gl: THREE.WebGLRenderer): Mounted {
+  gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.0;
+  const L = mountLight(scene, gl, palette("#dff2ff", "#2a4a66", "#c62828"), { sun: [0.15, 1, 0.25], strength: 1.6, fill: 0.9, warm: "#cfeaff", soft: 2.4, skyCol: "#9fd4f2", groundCol: "#123a5a" });
+  scene.background = new THREE.Color("#0a2036"); scene.fog = new THREE.Fog("#0e3050", 2.5, 15);
+  const root = new THREE.Group(); scene.add(root);
+  const sq = new THREE.Shape([new THREE.Vector2(-40, -40), new THREE.Vector2(40, -40), new THREE.Vector2(40, 40), new THREE.Vector2(-40, 40)]);
+  const hp = new THREE.Path(); hp.absarc(0, 0, 0.8, 0, Math.PI * 2, true); sq.holes.push(hp);
+  const ceil = new THREE.Mesh(new THREE.ShapeGeometry(sq, 48), new THREE.MeshStandardMaterial({ color: "#a9d4ea", emissive: "#4f93bd", emissiveIntensity: 0.55, roughness: 0.6, side: THREE.DoubleSide }));
+  ceil.rotation.x = Math.PI / 2; ceil.userData.noInk = true; root.add(ceil);
+  for (let i = 0; i < 26; i++) { const a = i * 2.39, r = 1.2 + (i % 7) * 0.9, c = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.01, 0.6 + (i % 4) * 0.5), new THREE.MeshBasicMaterial({ color: "#6f9cbc" }));
+    c.position.set(Math.cos(a) * r, -0.012, Math.sin(a) * r); c.rotation.y = a * 1.9; root.add(c); }
+  const sky = new THREE.Mesh(new THREE.CircleGeometry(0.8, 32), new THREE.MeshBasicMaterial({ color: "#eaf8ff", side: THREE.DoubleSide })); sky.rotation.x = Math.PI / 2; sky.position.y = 0.06; root.add(sky);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 2.6, 9, 32, 1, true), new THREE.MeshBasicMaterial({ color: "#bfe8ff", transparent: true, opacity: 0.11, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+  shaft.position.y = -4.5; root.add(shaft);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: "#0c2a30", roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -8; root.add(floor);
+  return { sun: [0.15, 1, 0.25], shadow: "#2a4a66", update: (_F, cam) => { L.fit(cam, 20, 6); INK.color.set("#0e2236"); }, site: () => ({ color: "#bfe0ff", ambient: "#4f7fa8" }) };
 }
 
 // ---------- props ----------
@@ -66,6 +89,14 @@ function propMesh(p: Prop): THREE.Object3D {
       const beam = new THREE.Mesh(new THREE.ConeGeometry(1.4, 7, 20, 1, true), new THREE.MeshBasicMaterial({ color: "#fff2b0", transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide })); beam.rotation.x = -Math.PI / 2; beam.position.set(x, 0.6, 5.5); beam.userData.beam = true; g.add(beam); });
     [-0.6, 0.6].forEach((x) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 0.05), new THREE.MeshBasicMaterial({ color: "#ff3a2a" })); l.position.set(x, 0.72, -2.02); g.add(l); });
     g.position.set(...p.at); g.rotation.y = p.rot ?? 0; return g; }
+  if (p.kind === "dog") { const d = makeDog(); d.pose(p.dog ?? {}); d.g.position.set(...p.at); d.g.rotation.y = p.rot ?? 0; d.g.scale.setScalar(s); return d.g; }
+  if (p.kind === "hole") { const g = new THREE.Group();
+    const w = new THREE.Mesh(new THREE.CircleGeometry(s, 28), new THREE.MeshStandardMaterial({ color: "#0d2236", roughness: 0.05, metalness: 0.3, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }));
+    w.rotation.x = -Math.PI / 2; w.userData.noInk = true; g.add(w);
+    for (let i = 0; i < 14; i++) { const a = i * 0.449 + 0.2 * Math.sin(i * 3.1), c = new THREE.Mesh(new THREE.BoxGeometry(0.16 + 0.1 * ((i * 7) % 3), 0.05, 0.1), PM.snow);
+      c.position.set(Math.cos(a) * (s + 0.04), 0.015, Math.sin(a) * (s + 0.04)); c.rotation.y = -a; c.rotation.z = 0.2 * Math.sin(i); g.add(c); }
+    g.position.set(...p.at); return g; }
+  if (p.kind === "ring") { const o = new THREE.Mesh(new THREE.TorusGeometry(s, 0.05, 10, 28), flatPaint(p.color ?? "#c42b2b", 0.85)); o.rotation.x = Math.PI / 2; o.position.set(...p.at); o.castShadow = true; return o; }
   if (p.kind === "igloo") { const g = new THREE.Group(), m = PM.snow, ink = flatPaint("#b9c8dc", 0.9);
     const d = new THREE.Mesh(new THREE.SphereGeometry(s, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), m); d.castShadow = true; d.receiveShadow = true; g.add(d);
     [0.3, 0.55, 0.78].forEach((a) => { const r = new THREE.Mesh(new THREE.TorusGeometry(s * Math.cos(a) + 0.005, 0.012, 6, 40), ink); r.rotation.x = Math.PI / 2; r.position.y = s * Math.sin(a); g.add(r); });
@@ -109,7 +140,7 @@ const Inner: React.FC<{ place: Place }> = ({ place }) => {
 /** the canvas of the current place (a new one when the place changes: each set has its own light, sky and fog) */
 const Stage: React.FC = () => {
   const F = useCurrentFrame(), place = shotAt(F).place;
-  const bg = place === "B" ? "#2a2433" : place === "D" ? "#25303a" : "#d7e4f2";
+  const bg = place === "B" ? "#2a2433" : place === "D" ? "#25303a" : place === "S" ? "#0a2036" : "#d7e4f2";
   return (
     <AbsoluteFill style={{ backgroundColor: bg, filter: (shotAt(F).world?.(F).blur ?? 0) > 0.05 ? `blur(${shotAt(F).world?.(F).blur}px)` : undefined }}>
       <ThreeCanvas key={place} width={WIDTH} height={HEIGHT} shadows gl={{ antialias: true, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 45, near: 0.03, far: 2500 }}>
@@ -121,7 +152,7 @@ const Stage: React.FC = () => {
 
 /** the 2D cards and the red pulse, driven by the shot's world */
 const Overlays: React.FC = () => { const F = useCurrentFrame(), w = shotAt(F).world?.(F) ?? {};
-  return <><Night k={w.night ?? 0} /><Alarm k={w.alarm ?? 0} /><Beep on={!!w.beep} /><Stamp s={w.stamp} /><Label on={w.card === "label"} /><Explain /><Explain2 /><Explain3 /></>; };
+  return <><Night k={w.night ?? 0} /><Alarm k={w.alarm ?? 0} /><Beep on={!!w.beep} /><Stamp s={w.stamp} /><Label on={w.card === "label"} f0={w.labelAt?.[0]} f1={w.labelAt?.[1]} /><Explain /><Explain2 /><Explain3 /><Explain4 /><Subscribe k={w.sub ?? 0} /></>; };
 
 /** the title of the video, frosty, over scene 5 */
 const Title: React.FC = () => {

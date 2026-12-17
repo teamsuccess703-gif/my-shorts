@@ -168,9 +168,9 @@ export const Explain: React.FC = () => {
 };
 
 /** the label of the red scarf (scene 15): « Pour le jour où tu auras froid. » */
-export const Label: React.FC<{ on: boolean }> = ({ on }) => {
+export const Label: React.FC<{ on: boolean; f0?: number; f1?: number }> = ({ on, f0 = 3985, f1 = 4088 }) => {
   const F = useCurrentFrame(); if (!on) return null;
-  const k = ease(ramp(F, 3985, 3996)) * (1 - ease(ramp(F, 4078, 4088))), swing = 2.5 * Math.sin(F / 14);
+  const k = ease(ramp(F, f0, f0 + 11)) * (1 - ease(ramp(F, f1 - 10, f1))), swing = 2.5 * Math.sin(F / 14);
   return (
     <AbsoluteFill style={{ pointerEvents: "none", opacity: k }}>
       <AbsoluteFill style={{ background: "rgba(40,8,8,0.45)" }} />
@@ -281,6 +281,54 @@ export const Explain3: React.FC = () => {
       </g>}
     </Card>
   );
+};
+
+/** scene 33: cold water steals heat ×25; the rescuers' 1-10-1 rule; a child cools faster than an adult */
+export const Explain4: React.FC = () => {
+  const F = useCurrentFrame(); if (F < 11781 || F >= 12397) return null;
+  const vis = (a: number, b: number) => ramp(F, a, a + 6) * (1 - ramp(F, b - 6, b));
+  const arrow = "M-26,-10 L10,-10 L10,-24 L34,0 L10,24 L10,10 L-26,10 Z";
+  return (
+    <Card F={F} f0={11781} f1={12397}>
+      {vis(11781, 12002) > 0 && <g opacity={vis(11781, 12002)}>
+        <Pop F={F} a={11800} x={960} y={220} size={64}>L'EAU GLACÉE VOLE LA CHALEUR</Pop>
+        {[{ x: 560, water: false, a: 11905 }, { x: 1360, water: true, a: 11925 }].map((b) => { const k = pop(F, b.a); if (k <= 0) return null;
+          return <g key={b.x} opacity={Math.min(1, k)}>
+            {b.water && <rect x={b.x - 260} y={330} width={520} height={540} rx={30} fill={BLUE} opacity={0.35} />}
+            <ellipse cx={b.x} cy={640} rx={70} ry={130} fill={SKIN} stroke={INK} strokeWidth={8} /><circle cx={b.x} cy={460} r={60} fill={SKIN} stroke={INK} strokeWidth={8} />
+            {(b.water ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] : [0, 5]).map((i) => { const ang = (i / 10) * Math.PI * 2 + 0.3, d = 150 + ((F * (b.water ? 4 : 1) + i * 23) % 80);
+              return <path key={i} transform={`translate(${b.x + Math.cos(ang) * d} ${600 + Math.sin(ang) * d * 1.2}) rotate(${(ang * 180) / Math.PI})`} d={arrow} fill={RED} stroke={INK} strokeWidth={5} />; })}
+            <text x={b.x} y={930} textAnchor="middle" fontSize={64} fill={b.water ? BLUE : GREY} stroke={INK} strokeWidth={3} paintOrder="stroke" style={T}>{b.water ? "EAU" : "AIR"}</text>
+          </g>; })}
+        <Pop F={F} a={11951} x={960} y={660} size={150} color={RED} rot={-6}>×25</Pop>
+      </g>}
+      {vis(12002, 12243) > 0 && <g opacity={vis(12002, 12243)}>
+        <Pop F={F} a={12008} x={960} y={250} size={70}>LA RÈGLE DES SAUVETEURS</Pop>
+        {[{ a: 12057, n: "1", u: "MINUTE", t: "RESPIRER", c: BLUE }, { a: 12111, n: "10", u: "MINUTES", t: "BOUGER", c: GOLD }, { a: 12171, n: "1", u: "HEURE", t: "CONSCIENCE", c: RED }].map((r, i) => {
+          const k = pop(F, r.a); if (k <= 0) return null; const x = 480 + i * 480;
+          return <g key={i} transform={`translate(${x} 580) scale(${k})`}><circle cx={0} cy={0} r={150} fill="#ffffff" stroke={r.c} strokeWidth={16} />
+            <text x={0} y={40} textAnchor="middle" fontSize={130} fill={INK} style={T}>{r.n}</text><text x={0} y={100} textAnchor="middle" fontSize={38} fill={INK} style={T}>{r.u}</text>
+            <text x={0} y={240} textAnchor="middle" fontSize={50} fill={r.c} stroke={INK} strokeWidth={3} paintOrder="stroke" style={T}>{r.t}</text></g>; })}
+      </g>}
+      {vis(12243, 12397) > 0 && <g opacity={vis(12243, 12397)}>
+        <Pop F={F} a={12252} x={960} y={230} size={70}>LÉA, 7 ANS</Pop>
+        <g><ellipse cx={560} cy={640} rx={80} ry={170} fill={SKIN} stroke={INK} strokeWidth={8} /><circle cx={560} cy={400} r={72} fill={SKIN} stroke={INK} strokeWidth={8} />
+          <Thermo x={760} y0={420} y1={740} level={0.8 - 0.12 * ramp(F, 12321, 12392)} deg="" /></g>
+        <g opacity={pop(F, 12294)}><ellipse cx={1180} cy={720} rx={52} ry={100} fill={SKIN} stroke={INK} strokeWidth={8} /><circle cx={1180} cy={575} r={52} fill={SKIN} stroke={INK} strokeWidth={8} />
+          <path d="M1128,566 C1128,505 1232,505 1232,566 Z" fill="#F27BB4" stroke={INK} strokeWidth={7} /><circle cx={1180} cy={512} r={14} fill="#ffffff" stroke={INK} strokeWidth={5} />
+          <Thermo x={1350} y0={420} y1={740} level={0.8 - 0.62 * ramp(F, 12321, 12392)} deg="" cold /></g>
+        <Pop F={F} a={12321} x={960} y={930} size={60} color={RED}>UN ENFANT REFROIDIT PLUS VITE</Pop>
+      </g>}
+    </Card>
+  );
+};
+/** the end: subscribe */
+export const Subscribe: React.FC<{ k: number }> = ({ k }) => {
+  const F = useCurrentFrame(); if (!k) return null; const a = pop(F, 15664), b = pop(F, 15680);
+  return (<AbsoluteFill style={{ pointerEvents: "none", justifyContent: "flex-end", alignItems: "center", paddingBottom: 130 }}>
+    <div style={{ transform: `scale(${a})`, background: "#e0302a", borderRadius: 26, padding: "22px 60px", border: "10px solid #10121e", ...T, fontSize: 88, color: "#ffffff" }}>ABONNE-TOI !</div>
+    <div style={{ marginTop: 20, transform: `scale(${b})`, ...T, fontSize: 56, color: "#ffffff", WebkitTextStroke: "9px #10213f", paintOrder: "stroke" }}>POUR PLUS DE « ET SI… »</div>
+  </AbsoluteFill>);
 };
 
 /** BIP-BIP ! when the bip-bip rings */

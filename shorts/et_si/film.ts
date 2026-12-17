@@ -15,8 +15,9 @@ import { WORDS_FR } from "./words_fr";
 export type Place = "A" | "B" | "C" | "D" | "S" | "E";
 export type Cam = { pos: V3; target: V3; fov: number; roll?: number };
 export type Actor = { id: string; style: Style3; pose: Pose3; y: number };
-export type Prop = { kind: "ball" | "lump" | "cone" | "duvet" | "plaidA" | "plaidB" | "box" | "igloo" | "bip" | "basin" | "car"; at: V3; s?: number; size?: V3; rot?: number; color?: string };
-export type World = { snow?: { wind?: number; fall?: number; amount?: number }; thermostat?: number; windows?: [number, number]; evening?: number; title?: number; card?: "explain" | "label" | "explain2" | "explain3"; alarm?: number;
+export type Prop = { kind: "ball" | "lump" | "cone" | "duvet" | "plaidA" | "plaidB" | "box" | "igloo" | "bip" | "basin" | "car" | "dog" | "hole" | "ring"; at: V3; s?: number; size?: V3; rot?: number; color?: string;
+  dog?: { step?: number; wag?: number; look?: number; sit?: number } };
+export type World = { snow?: { wind?: number; fall?: number; amount?: number }; thermostat?: number; windows?: [number, number]; evening?: number; title?: number; card?: "explain" | "label" | "explain2" | "explain3" | "explain4"; labelAt?: [number, number]; grey?: number; sub?: number; alarm?: number;
   lift?: number; beep?: boolean; stamp?: { t: string; sub?: string; f0: number; f1?: number; color?: string }; blur?: number; night?: number; bpm?: number };
 export type Shot = { id: string; f0: number; f1: number; place: Place; cam: (F: number) => Cam; actors: (F: number) => Actor[]; props?: (F: number) => Prop[]; world?: (F: number) => World };
 
@@ -755,7 +756,303 @@ const SHOTS3: Shot[] = [
     actors: (F) => [mamieChair(F, { knit: true, face: F_SAD })], props: (F) => knitting(mamieChair(F, { knit: true })), world: () => ({ evening: 1 }) },
 ];
 
-export const SHOTS: Shot[] = [...SHOTS1, ...SHOTS2, ...SHOTS3];
+// ---------- block 4 (scenes 29-42, frames 10738-15740) ----------
+/** a point in an actor's own D frame ([right, up, front] from the hips) → world metres, with the kit's size scaling from the feet */
+const ptOf = (a: Actor, d: V3): V3 => { const k = a.style.size ?? 1, p = local(a.pose.hips, a.pose.turn, d[0], d[1], d[2]), px = a.pose.hips[0], pz = a.pose.hips[2];
+  return [(px + (p[0] - px) * k) * D_SCALE, a.y + p[1] * k * D_SCALE, (pz + (p[2] - pz) * k) * D_SCALE]; };
+/** a camera in front of an actor (as placed on the shot's first frame), looking at its face; d in D, pushes in from d[0] to d[1] */
+const faceCam = (act: (F: number) => Actor, f0: number, f1: number, o: { d?: [number, number]; side?: number; up?: number; ty?: number; fov?: number } = {}) => {
+  const a = act(f0);
+  return (F: number): Cam => { const k = Math.min(1, Math.max(0, (F - f0) / (f1 - f0))), d = mix(o.d?.[0] ?? 2.6, o.d?.[1] ?? 2.2, k * (1.6 - 0.6 * k)), ty = o.ty ?? 1.15;
+    return { pos: ptOf(a, [o.side ?? 0, ty + (o.up ?? 0.05), d]), target: ptOf(a, [0, ty, 0]), fov: o.fov ?? 34, roll: 0.5 * Math.sin(F / 40) }; };
+};
+const iceG = (x: number, z: number) => Math.max(groundAt(x, z), ICE_Y);
+const HOLE: [number, number] = [1.0, 20.6], DOG0: [number, number] = [1.5, 23.4];
+const LEA_W0: [number, number] = [-3.8, 16.0], LEA_STOP: [number, number] = [0.3, 16.2], HUGO_W0: [number, number] = [-4.6, 16.6], HUGO_STOP: [number, number] = [-0.5, 16.8], HUGO_EDGE: [number, number] = [0.5, 19.0];
+const GREY = { grey: 1, snow: { amount: 0.25 } };
+const bag = (a: Actor): Prop => ({ kind: "box", at: ptOf(a, [0, 0.75, -0.5]), size: [0.34, 0.42, 0.15], color: "#3c7fd0", rot: a.pose.turn });
+
+// 29-31 · the walk on the bank, the dog on the ice, Léa goes, the ice breaks
+function leaLake(F: number): Actor {
+  if (F < 11322) { const a = walkA(LEA, LEA_W0, LEA_STOP, 10960, F, { look: DOG0 }); if (F >= 11128) a.pose.face = { ...F_O, blink: 0 }; return a; }
+  if (F < 11529) { const a = walkA(LEA, LEA_STOP, HOLE, 11322, F, { face: F_SAD, speed: 1.3, ground: iceG, look: DOG0 }); if (F >= 11455) a.pose.face = { ...F_O, blink: 0 }; return a; }
+  const s = ramp(F, 11529, 11547); return standA(LEA, HOLE, F, { look: DOG0, face: F_SCREAM, handR: [0.5, 1.5 * s, 0.2], handL: [-0.5, 1.5 * s, 0.2] }, ICE_Y - 2.2 * s);
+}
+function hugoLake(F: number): Actor {
+  if (F >= 11389 && F < 11430) return standA(HUGO_COAT, HUGO_STOP, F, { look: HOLE, face: F_SCREAM, handR: [0.12, 1.45, 0.5], handL: [-0.12, 1.45, 0.5] });
+  if (F < 11579) { const a = walkA(HUGO_COAT, HUGO_W0, HUGO_STOP, 10965, F, { look: F >= 11128 ? DOG0 : [HUGO_STOP[0] + 3, HUGO_STOP[1]] }); if (F >= 11128) a.pose.face = { ...F_O, blink: 0 }; return a; }
+  return walkA(HUGO_COAT, HUGO_STOP, HUGO_EDGE, 11579, F, { face: F_O, speed: 2, ground: iceG, look: HOLE });
+}
+const dogAt = (F: number, at: [number, number], rot: number, o: { step?: number; sit?: number; shiver?: boolean } = {}): Prop =>
+  ({ kind: "dog", at: [at[0] + (o.shiver ? 0.012 * Math.sin(F * 2.3) : 0), iceG(at[0], at[1]), at[1]], rot, dog: { wag: F * 0.5, look: 0.35 * Math.sin(F / 14), step: o.step, sit: o.sit } });
+const dogOnIce = (F: number) => dogAt(F, DOG0, Math.PI - 0.3, { shiver: true });
+const CRACKS_FIELD: Prop[] = Array.from({ length: 16 }, (_, i) => { const a = i * 2.39, r = 1.5 + (i % 5) * 1.3, L = 0.8 + (i % 3) * 0.7;
+  return { kind: "box" as const, at: [2.5 + Math.cos(a) * r, ICE_Y + 0.007, 24 + Math.sin(a) * r] as V3, size: [0.03, 0.004, L] as V3, color: "#2c3646", rot: a * 1.7 }; });
+const cracks = (F: number): Prop[] => { const k = ramp(F, 11455, 11480); if (k <= 0) return [];
+  return [0.3, 1.4, 2.6, 3.9, 5.1, 5.8].map((a, i) => { const L = (0.6 + 0.35 * (i % 3)) * k; return { kind: "box" as const, at: [HOLE[0] + (Math.sin(a) * L) / 2, ICE_Y + 0.008, HOLE[1] + (Math.cos(a) * L) / 2] as V3, size: [0.03, 0.004, L] as V3, color: "#1e2a3a", rot: a }; }); };
+const hole = (F: number): Prop[] => F < 11529 ? [] : [{ kind: "hole", at: [HOLE[0], ICE_Y + 0.012, HOLE[1]], s: 0.75 * Math.min(1, 0.4 + 0.6 * ramp(F, 11529, 11536)) }];
+const burst = (F: number, f0: number, at: [number, number], y = ICE_Y): Prop[] => { const k = (F - f0) / 16; if (k < 0 || k > 1) return [];
+  return Array.from({ length: 10 }, (_, j) => { const a = j * 0.63, r = 0.2 + 0.7 * k; return { kind: "ball" as const, at: [at[0] + Math.cos(a) * r, y + 1.5 * k * (1 - k) * (1 + (j % 3) * 0.4), at[1] + Math.sin(a) * r] as V3, s: 0.07 * (1 - 0.5 * k), color: "#dff2ff" }; }); };
+const lakeProps = (F: number, withBag = true): Prop[] => [...CRACKS_FIELD, ...cracks(F), ...hole(F), ...(F < 14228 ? [dogOnIce(F)] : []), ...(withBag && F < 12882 ? [bag(F < 11781 ? hugoLake(F) : hugoEdge(F))] : [])];
+
+// 32 · the man on the bank, the crowd
+const MAN: [number, number] = [-2.6, 16.2];
+const man = (F: number) => standA(VILLAGER_B, MAN, F, { look: HOLE, face: F >= 11602 ? F_SCREAM : F_O, handR: [0.12, 1.45, 0.5], handL: [-0.5, 0.7, 0.4] });
+const BANK_CROWD: { m: CastMember; at: [number, number] }[] = [{ m: VILLAGER_A, at: [-1.6, 15.7] }, { m: VILLAGER_C, at: [-3.5, 15.5] }, { m: KID_A, at: [-0.7, 15.2] }];
+const bankCrowd = (F: number, face: Face = F_O) => [man(F), ...BANK_CROWD.map((c, i) => standA(c.m, c.at, F, { look: HOLE, face, blinkOff: i * 17, handR: [0.3, 0.9, 0.45], handL: [-0.3, 0.9, 0.45] }))];
+
+// 33-35 · Hugo on the edge, the choice, the coat, the dive
+const hugoEdge = (F: number, face: Face = F_FLAT, o: StandOpts = {}) => standA(F < 12900 ? HUGO_COAT : HUGO, HUGO_EDGE, F, { look: HOLE, face, ...o }, ICE_Y);
+const coatOff = (F: number) => { const u = Math.sin(Math.PI * ramp(F, 12884, 12912)); return hugoEdge(F, F_ANGRY, { handR: [0.4, mix(0.05, 1.7, u), 0.25], handL: [-0.4, mix(0.05, 1.7, u), 0.25] }); };
+const coatProp = (F: number): Prop[] => F < 12900 ? [] : [{ kind: "box", at: [HUGO_EDGE[0] - 0.55, ICE_Y + 0.04, HUGO_EDGE[1] - 0.25], size: [0.55, 0.08, 0.75], color: "#2f5fb8", rot: 0.4 }];
+const hugoDive = (F: number) => { const t = ramp(F, 12917, 12934), at: [number, number] = [mix(HUGO_EDGE[0], HOLE[0], t), mix(HUGO_EDGE[1], HOLE[1], t)];
+  return standA(HUGO, at, F, { look: [HOLE[0], HOLE[1] + 3], face: F_FLAT, handR: [0.2, 2.0, 0.3], handL: [-0.2, 2.0, 0.3] }, ICE_Y + 0.6 * 4 * t * (1 - t) - 2.6 * Math.max(0, (t - 0.55) / 0.45)); };
+
+// 36 · under the ice (set S: the ice is the ceiling at y = 0, the hole at the origin)
+const LEA_S: [number, number] = [2.2, 0.3];
+function hugoS(F: number): Actor {
+  const cold: [string, number] = [COLD_SKIN, 0.65 * ramp(F, 13207, 13430)];
+  let at: [number, number], y: number;
+  if (F < 12990) { at = [0, 0]; y = mix(-0.9, -2.3, ramp(F, 12942, 12990)); }
+  else if (F < 13166) { const t = ramp(F, 13000, 13120); at = [mix(0, 1.55, t), mix(0, 0.3, t)]; y = mix(-2.3, -2.0, t); }
+  else { const t = ramp(F, 13166, 13201); at = [mix(1.55, 0.3, t), mix(0.3, 0.12, t)]; y = -2.0; }
+  const lift = 1 - ramp(F, 13207, 13300) * 0.55, hy = mix(1.95, 1.05, 1 - lift);
+  const reach = F >= 13128 && F < 13207;
+  return standA(HUGO, at, F, { look: F < 13000 ? [1, 3] : F < 13207 ? LEA_S : [-1, 3], face: F_FLAT, skin: cold, bob: 0.04 * Math.sin(F / 9),
+    handR: reach ? [0.35, 1.75, 0.55] : [0.35, F < 13207 ? 1.9 + 0.12 * Math.sin(F / 5) : hy, 0.35], handL: [-0.35, F < 13207 ? 1.9 + 0.12 * Math.sin(F / 5 + 2) : hy, 0.35] }, y);
+}
+function leaS(F: number): Actor {
+  const t = ramp(F, 13166, 13201), at: [number, number] = [mix(LEA_S[0], -0.05, t), mix(LEA_S[1], 0.02, t)];
+  return standA(LEA, at, F, { look: [at[0] - 1, at[1] + 2], face: F < 13128 ? F_SLEEP : F_O, bob: 0.05 * Math.sin(F / 11), headTilt: 0.15, handR: [0.45, 1.85, 0.15], handL: [-0.45, 1.85, 0.15] }, -1.5 + 0.3 * ramp(F, 13210, 13420));
+}
+const bubbles = (F: number, from: (F: number) => Actor): Prop[] => Array.from({ length: 9 }, (_, i) => { const a = from(F), h = ptOf(a, [0, 1.3, 0.3]), age = ((F + i * 11) % 60) / 60;
+  return { kind: "ball" as const, at: [h[0] + 0.15 * Math.sin(i * 2.1 + F / 10), Math.min(-0.05, h[1] + age * 1.8), h[2] + 0.12 * Math.cos(i * 1.3)] as V3, s: 0.025 + 0.02 * (i % 3), color: "#d8f2ff" }; });
+
+// 37 · pulled out
+const LEA_OUT: [number, number] = [0.5, 19.5], HUGO_OUT: [number, number] = [1.6, 19.4];
+const leaRise = (F: number) => { const t = ramp(F, 13565, 13612), at: [number, number] = [mix(HOLE[0] - 0.2, LEA_OUT[0], t), mix(HOLE[1] - 0.1, LEA_OUT[1], t)];
+  return standA(LEA, at, F, { look: [at[0], at[1] - 3], face: F_COLD, skin: [COLD_SKIN, 0.4], handR: [0.45, 1.3, 0.3], handL: [-0.45, 1.3, 0.3] }, mix(mix(ICE_Y - 1.5, ICE_Y - 0.75, ramp(F, 13434, 13545)), ICE_Y, t)); };
+const hugoRise = (F: number) => { const t = ramp(F, 13630, 13676), at: [number, number] = [mix(HOLE[0] + 0.3, HUGO_OUT[0], t), mix(HOLE[1] + 0.15, HUGO_OUT[1], t)];
+  return standA(HUGO, at, F, { look: [at[0] - 1, at[1] - 3], face: F_DAZED, skin: [COLD_SKIN, 0.65], handR: [0.4, F < 13553 ? 1.55 : 1.2, 0.35], handL: [-0.4, F < 13553 ? 1.55 : 1.2, 0.35] }, mix(ICE_Y - 1.5, ICE_Y, t)); };
+const rescuers = (F: number, target: Actor) => { const h = ptOf(target, [0, 1.0, 0]);
+  return [standA(VILLAGER_A, [HOLE[0] - 0.6, HOLE[1] - 0.95], F, { look: HOLE, face: F_SCREAM, lean: [0.05, 0.2], handRAt: handW([h[0] - 0.12, h[1], h[2]], ICE_Y), handLAt: handW([h[0] - 0.28, h[1] - 0.05, h[2]], ICE_Y) }, ICE_Y),
+    standA(VILLAGER_C, [HOLE[0] + 0.75, HOLE[1] - 0.85], F, { look: HOLE, face: F_O, lean: [-0.05, 0.2], handRAt: handW([h[0] + 0.28, h[1] - 0.05, h[2]], ICE_Y), handLAt: handW([h[0] + 0.12, h[1], h[2]], ICE_Y) }, ICE_Y)]; };
+
+// 38 · on the bank: Léa shivers, the bag, the red scarf, three turns, the dog comes back
+const LEA_B: [number, number] = [-0.6, 16.4], HUGO_B: [number, number] = [0.15, 16.75], DOG_B: [number, number] = [-1.0, 16.75];
+const shiver = (F: number) => 0.035 * Math.sin(F * 2.7);
+const leaBank = (F: number, o: StandOpts = {}) => standA(LEA, LEA_B, F, { look: HUGO_B, face: F_COLD, skin: [COLD_SKIN, 0.35], lean: [shiver(F), 0], handR: [0.2, 0.75, 0.4], handL: [-0.2, 0.75, 0.4], ...o });
+const hugoBank = (F: number, o: StandOpts = {}) => standA(HUGO, HUGO_B, F, { look: LEA_B, face: F_FLAT, skin: [COLD_SKIN, 0.55], ...o });
+const BAG_G: V3 = [0.2, groundAt(0.2, 16.15) + 0.1, 16.15];
+const hugoBag = (F: number) => standA(HUGO, HUGO_B, F, { look: [0.2, 14], face: F_FLAT, skin: [COLD_SKIN, 0.55], lean: [0, -0.28], handRAt: handW([BAG_G[0] + 0.08, F < 13975 ? BAG_G[1] + 0.12 : mix(BAG_G[1] + 0.12, 1.05, ramp(F, 13975, 14000)), BAG_G[2]], groundAt(...HUGO_B)), handLAt: handW([BAG_G[0] - 0.12, BAG_G[1] + 0.2, BAG_G[2]], groundAt(...HUGO_B)) });
+const bagGround = (): Prop => ({ kind: "box", at: BAG_G, size: [0.36, 0.2, 0.44], color: "#3c7fd0", rot: 0.2 });
+const scarfIn = (a: Actor, L: number): Prop[] => { const h = handOf(a, "R"), g = groundAt(h[0], h[2]), v = Math.min(L, h[1] - g - 0.02), fl = L - v;
+  const out: Prop[] = [{ kind: "box", at: [h[0], h[1] - v / 2, h[2]], size: [0.18, v, 0.03], color: "#c42b2b" }];
+  if (fl > 0.01) out.push({ kind: "box", at: [h[0], g + 0.02, h[2] - fl / 2], size: [0.18, 0.03, fl], color: "#c42b2b" }); return out; };
+const scarfShow = (F: number) => standA(HUGO, HUGO_B, F, { look: [0.4, 13.8], face: F_SAD, skin: [COLD_SKIN, 0.5], handR: [0.4, 1.5, 0.45] });
+const turns = (F: number) => (F >= 14203 ? 3 : F >= 14185 ? 2 : F >= 14167 ? 1 : 0);
+const scarfRings = (a: Actor, n: number, hi = 0): Prop[] => Array.from({ length: n }, (_, i) => ({ kind: "ring" as const, at: ptOf(a, [0, 1.0 + hi - i * 0.1, 0]), s: 0.2 * (a.style.size ?? 1) + 0.03 }));
+const hugoWrap = (F: number) => { const l = ptOf(leaBank(F), [0, 0.95, 0]), sw = Math.sin(F * 0.5) * 0.06;
+  return hugoBank(F, { face: F_FLAT, handRAt: handW([l[0] + 0.15, l[1] + sw, l[2] + 0.12], groundAt(...HUGO_B)), handLAt: handW([l[0] + 0.15, l[1] - sw, l[2] - 0.12], groundAt(...HUGO_B)) }); };
+const dogBack = (F: number): Prop => { const t = ramp(F, 14228, 14310), at: [number, number] = [mix(DOG0[0], DOG_B[0], t), mix(DOG0[1], DOG_B[1], t)];
+  return t >= 1 ? dogAt(F, DOG_B, 0.6, { sit: ramp(F, 14317, 14335) }) : dogAt(F, at, Math.atan2(DOG_B[0] - DOG0[0], DOG_B[1] - DOG0[1]), { step: F * 0.55 }); };
+const bankFolk = (F: number) => [man(F), standA(VILLAGER_A, [-1.9, 15.6], F, { look: LEA_B, face: F_SAD }), standA(VILLAGER_C, [1.3, 15.9], F, { look: LEA_B, face: F_SAD, handR: [0.3, 0.9, 0.4] })];
+
+// 39-40 · the hospital: Léa's hot chocolate, Hugo's fingers, Mamie and the label
+const bedside = (m: CastMember, F: number, face: Face, o: { style?: Style3; words?: Word[]; at?: [number, number]; turn?: number; headOff?: number; handR?: V3; handL?: V3 } = {}): Actor => {
+  const k = m.style.size ?? 1, turn = o.turn ?? 0.25, f = o.words ? speak(face, F, o.words) : face;
+  const pose = sit({ at: D2(o.at ?? HUGO_BED), turn, seatY: m2D(HB.topY + 0.04) / k, floorY: 0, head: { turn: turn + (o.headOff ?? 0.2), tilt: 0.03 }, handR: o.handR ?? [0.2, 0.3, 0.42], handL: o.handL ?? [-0.2, 0.3, 0.42], face: { ...f, blink: f.eyes === "line" ? 0 : blinkAt(F, BL) } });
+  return { id: m.id + "bed", style: o.style ?? m.style, pose, y: 0 };
+};
+const W_LEA_H = wordsIn(14468, 14541);
+const leaBed = (F: number) => bedside(LEA, F, F_GRIN, { words: W_LEA_H, handR: [0.12, 0.6, 0.45], handL: [-0.12, 0.6, 0.45] });
+const mug = (a: Actor): Prop => { const r = handOf(a, "R"), l = handOf(a, "L"); return { kind: "box", at: [(r[0] + l[0]) / 2, (r[1] + l[1]) / 2 + 0.03, (r[2] + l[2]) / 2], size: [0.09, 0.11, 0.09], color: "#c62828" }; };
+const fingerCol = (F: number) => (F < 14608 ? "#f6f8fc" : F < 14633 ? "#e04848" : F < 14660 ? "#8c50c4" : "#f6f7f9");
+const hugoHands = (F: number) => bedside(HUGO, F, F_FLAT, { style: HUGO_PJ.style, handR: [0.14, 0.62, 0.5], handL: [-0.14, 0.62, 0.5], headOff: 0 });
+const handBalls = (a: Actor, col: string): Prop[] => (["R", "L"] as const).map((s) => ({ kind: "ball", at: handOf(a, s), s: 0.085, color: col }));
+const MAMIE_DOOR: [number, number] = [-3.1, 3.6], MAMIE_STOP: [number, number] = [0.2, 2.45];
+const mamieIn = (F: number) => walkA(MAMIE, MAMIE_DOOR, MAMIE_STOP, 14760, F, { face: F_FLAT, floorY: 0, look: HUGO_BED });
+const W_MAMIE_E = wordsIn(14990, 15130);
+const mamieBed = (F: number, o: { label?: boolean } = {}) => bedside(MAMIE, F, F_FLAT, { at: [HUGO_BED[0] + 0.6, HUGO_BED[1] + 0.05], turn: -0.35, headOff: -0.7, words: W_MAMIE_E, handR: o.label ? [0.15, 0.95, 0.45] : [0.2, 0.35, 0.42] });
+const yarn = (a: Actor): Prop => ({ kind: "ball", at: handOf(a, "R"), s: 0.08, color: "#c42b2b" });
+
+// 41-42 · gloves, beanie and bip-bip; next winter, on the bank
+const gloves = (a: Actor): Prop[] => (["R", "L"] as const).map((s) => ({ kind: "ball", at: handOf(a, s), s: 0.075, color: "#22325e" }));
+const hugoNow = (F: number, o: StandOpts = {}) => standA(HUGO_COAT, HS, F, { look: [0.8, 4], face: F_PROUD, ...o });
+const FAM = [{ m: MOTHER, from: [-4.5, 2.2] as [number, number], to: [-0.5, 1.9] as [number, number], f0: 15330 }, { m: LEA, from: [-4.0, 0.6] as [number, number], to: [-0.1, 1.95] as [number, number], f0: 15325 },
+  { m: MAMIE, from: [5.2, 2.4] as [number, number], to: [1.4, 1.9] as [number, number], f0: 15335 }, { m: MALIK, from: [5.6, 0.4] as [number, number], to: [1.75, 1.2] as [number, number], f0: 15328 }];
+const family = (F: number) => FAM.map((p, i) => walkA(p.m, p.from, p.to, p.f0, F, { face: F_GRIN, look: HS, speed: 1.4 + 0.1 * i }));
+const JUMP2 = 15470, SHIFT2 = JUMP2 - JUMP;
+const NEXT = { hugo: [1.7, 16.8] as [number, number], lea: [2.35, 16.95] as [number, number], dog: [2.05, 17.45] as [number, number] };
+const hugoNext = (F: number, face: Face = F_PROUD) => standA(HUGO_COAT, NEXT.hugo, F, { look: [7, 25], face, handR: [0.3, 0.85, 0.45] });
+const leaNext = (F: number) => standA(LEA, NEXT.lea, F, { look: [7, 25], face: F_LAUGH(F), ...clap(F, 1) });
+const nextProps = (F: number): Prop[] => { const h = hugoNext(F), l = leaNext(F); return [...scarfRings(h, 3, 0.18), ...scarfRings(l, 2), ...gloves(h), bip(h, F), dogAt(F, NEXT.dog, 0.4, { sit: 1 })]; };
+
+const SHOTS4: Shot[] = [
+  // 29 · "Le dernier dimanche de l'hiver, le lac est encore gelé."
+  { id: "29a", f0: 10738, f1: 10842, place: "A", cam: move(10738, 10842, [[-7, 4.2, 11], [3, -0.3, 28], 52], [[-5.4, 3.7, 12.2], [3, -0.3, 28], 50], 0.4), actors: () => [], props: () => CRACKS_FIELD, world: () => GREY },
+  // 29 · "Mais la glace est grise, fatiguée, pleine de fissures."
+  { id: "29b", f0: 10842, f1: 10927, place: "A", cam: move(10842, 10927, [[-0.5, ICE_Y + 0.7, 19.8], [3, ICE_Y, 26], 46], [[0.1, ICE_Y + 0.6, 20.6], [3, ICE_Y, 26], 44], 0.3), actors: () => [], props: () => CRACKS_FIELD, world: () => GREY },
+  // 29 · "Des panneaux interdisent de marcher dessus."
+  { id: "29c", f0: 10927, f1: 10991, place: "A", cam: move(10927, 10991, [[1.5, 0.9, 16.4], [3, 0.45, 18.6], 40], [[1.8, 0.9, 16.8], [3, 0.45, 18.6], 38]), actors: () => [], props: () => CRACKS_FIELD, world: () => GREY },
+  // 30 · "Tu te promènes sur la berge avec Léa, ton sac d'école sur le dos."
+  { id: "30a", f0: 10991, f1: 11088, place: "A", cam: move(10991, 11088, [[2.6, 1.3, 14.2], [-2.2, 0.6, 16.4], 46], [[2.3, 1.3, 14.4], [-0.9, 0.6, 16.4], 44]),
+    actors: (F) => [hugoLake(F), leaLake(F)], props: (F) => lakeProps(F), world: () => GREY },
+  // 30 · "Soudain, elle s'arrête."
+  { id: "30b", f0: 11088, f1: 11128, place: "A", cam: move(11088, 11128, [[1.4, 1.1, 14.6], [0.2, 0.55, 16.2], 40], [[1.3, 1.1, 14.8], [0.2, 0.55, 16.2], 38]),
+    actors: (F) => [hugoLake(F), leaLake(F)], props: (F) => lakeProps(F), world: () => GREY },
+  // 30 · "Là-bas, près du bord, un petit chien noir est coincé sur la glace."
+  { id: "30c", f0: 11128, f1: 11240, place: "A", cam: move(11128, 11240, [[-0.6, 1.35, 15.2], [1.5, ICE_Y + 0.3, 23.4], 34], [[-0.5, 1.3, 15.5], [1.5, ICE_Y + 0.3, 23.4], 30]),
+    actors: (F) => [hugoLake(F), leaLake(F)], props: (F) => lakeProps(F), world: () => GREY },
+  // 30 · "Il jappe, il tremble."
+  { id: "30d", f0: 11240, f1: 11286, place: "A", cam: move(11240, 11286, [[0.9, ICE_Y + 0.55, 22.0], [1.5, ICE_Y + 0.35, 23.4], 34], [[1.0, ICE_Y + 0.5, 22.2], [1.5, ICE_Y + 0.35, 23.4], 32]),
+    actors: () => [], props: (F) => lakeProps(F, false), world: () => GREY },
+  // 30 · "Léa ne réfléchit pas. Elle s'avance."
+  { id: "30e", f0: 11286, f1: 11349, place: "A", cam: move(11286, 11349, [[-1.9, 1.35, 15.4], [1.0, 0.0, 20.0], 44], [[-1.7, 1.35, 15.7], [1.0, 0.0, 20.0], 42]),
+    actors: (F) => [hugoLake(F), leaLake(F)], props: (F) => lakeProps(F), world: () => GREY },
+  // 30 · "Un pas. Deux pas."
+  { id: "30f", f0: 11349, f1: 11389, place: "A", cam: move(11349, 11389, [[2.2, ICE_Y + 0.45, 20.6], [0.8, ICE_Y + 0.35, 18.4], 42], [[2.2, ICE_Y + 0.45, 20.8], [0.9, ICE_Y + 0.35, 19.2], 42]),
+    actors: (F) => [leaLake(F)], props: (F) => lakeProps(F, false), world: () => GREY },
+  // 30 · "Tu cries son nom..."
+  { id: "30g", f0: 11389, f1: 11430, place: "A", cam: faceCam(hugoLake, 11389, 11430, { d: [2.8, 2.2], side: 0.5 }), actors: (F) => [hugoLake(F)], props: (F) => lakeProps(F), world: () => GREY },
+  // 31 · "Trop tard."
+  { id: "31a", f0: 11430, f1: 11455, place: "A", cam: move(11430, 11455, [[-0.8, 1.2, 17.6], [1.0, ICE_Y + 0.5, 20.6], 40], [[-0.7, 1.2, 17.8], [1.0, ICE_Y + 0.5, 20.6], 38]),
+    actors: (F) => [leaLake(F)], props: (F) => lakeProps(F), world: () => GREY },
+  // 31 · "Un craquement sec, comme une branche qui casse."
+  { id: "31b", f0: 11455, f1: 11529, place: "A", cam: move(11455, 11529, [[2.0, ICE_Y + 0.55, 21.8], [1.0, ICE_Y + 0.3, 20.6], 46], [[1.85, ICE_Y + 0.6, 21.6], [1.0, ICE_Y + 0.35, 20.6], 44], 1.5),
+    actors: (F) => [leaLake(F)], props: (F) => lakeProps(F, false), world: () => GREY },
+  // 31 · "Et Léa disparaît dans l'eau noire."
+  { id: "31c", f0: 11529, f1: 11579, place: "A", cam: move(11529, 11579, [[-0.8, 1.25, 17.6], [1.0, ICE_Y + 0.4, 20.6], 40], [[-0.85, 1.3, 17.4], [1.0, ICE_Y + 0.3, 20.6], 42]),
+    actors: (F) => [leaLake(F), hugoLake(F)], props: (F) => [...lakeProps(F), ...burst(F, 11533, HOLE)], world: () => GREY },
+  // 32 · "Tu cours."
+  { id: "32a", f0: 11579, f1: 11602, place: "A", cam: move(11579, 11602, [[1.9, 1.0, 21.2], [0.2, 0.6, 17.8], 46], [[1.85, 1.0, 21.1], [0.3, 0.5, 18.2], 46]),
+    actors: (F) => [hugoLake(F)], props: (F) => lakeProps(F), world: () => GREY },
+  // 32 · "Sur la berge, un homme hurle d'appeler les secours."
+  { id: "32b", f0: 11602, f1: 11686, place: "A", cam: faceCam(man, 11602, 11686, { d: [5, 4.2], side: 0.6, ty: 0.9, fov: 40 }),
+    actors: (F) => [man(F), walkA(VILLAGER_A, [-8, 15.4], BANK_CROWD[0].at, 11600, F, { face: F_O, speed: 2, look: HOLE })], props: (F) => lakeProps(F), world: () => GREY },
+  // 32 · "Ils mettront au moins vingt minutes à monter jusqu'au village."
+  { id: "32c", f0: 11686, f1: 11781, place: "A", cam: move(11686, 11781, [[9, 5, 30], [-2, 2, -20], 50], [[8, 4.6, 28.5], [-2, 2, -20], 50], 0.3),
+    actors: (F) => bankCrowd(F), props: (F) => lakeProps(F), world: () => ({ ...GREY, stamp: { t: "20 MIN", sub: "LES SECOURS", f0: 11700, f1: 11776, color: "#ffd23a" } }) },
+  // 33 · the cards: cold water, the 1-10-1 rule, a child cools faster (Explain4) over Hugo on the edge
+  { id: "33a", f0: 11781, f1: 12397, place: "A", cam: faceCam((F) => hugoEdge(F), 11781, 12397, { d: [3.4, 2.6], side: -0.8 }), actors: (F) => [hugoEdge(F)], props: (F) => lakeProps(F), world: () => ({ ...GREY, card: "explain4" }) },
+  // 34 · "Tu as deux choix..."
+  { id: "34a", f0: 12397, f1: 12426, place: "A", cam: faceCam((F) => hugoEdge(F), 12397, 12426, { d: [2.2, 2.0] }), actors: (F) => [hugoEdge(F)], props: (F) => lakeProps(F), world: () => GREY },
+  // 34 · "Rester sur la berge, en sécurité, comme tout le monde, et attendre."
+  { id: "34b", f0: 12426, f1: 12520, place: "A", cam: move(12426, 12520, [[1.8, 1.0, 20.0], [-1.8, 0.9, 15.8], 44], [[1.7, 1.0, 19.8], [-1.8, 0.9, 15.8], 42]),
+    actors: (F) => bankCrowd(F, F_SAD), props: (F) => lakeProps(F), world: () => GREY },
+  // 34 · "Ou plonger."
+  { id: "34c", f0: 12520, f1: 12545, place: "A", cam: move(12520, 12545, [[1.0, ICE_Y + 1.8, 19.4], [1.0, ICE_Y, 20.6], 46], [[1.0, ICE_Y + 1.6, 19.6], [1.0, ICE_Y, 20.6], 44]), actors: () => [], props: (F) => lakeProps(F), world: () => GREY },
+  // 34 · "Pour toi, l'eau ne fera pas mal. Pas de choc, pas de panique, pas de souffle coupé. C'est ton seul avantage."
+  { id: "34d", f0: 12545, f1: 12726, place: "A", cam: faceCam((F) => hugoEdge(F), 12545, 12726, { d: [2.8, 2.0], side: 0.4 }), actors: (F) => [hugoEdge(F, F >= 12688 ? F_ANGRY : F_FLAT)], props: (F) => lakeProps(F), world: () => GREY },
+  // 34 · "Mais ton corps gèlera quand même. Et tu ne sentiras pas le moment où tes mains arrêteront de t'obéir."
+  { id: "34e", f0: 12726, f1: 12882, place: "A", cam: (F) => { const a = hugoEdge(12726, F_FLAT, { handR: [0.25, 0.8, 0.55], handL: [-0.25, 0.8, 0.55] }); return { pos: ptOf(a, [0.55, 1.75, -0.7]), target: ptOf(a, [0, 0.75, 0.55]), fov: mix(42, 36, ramp(F, 12726, 12882)), roll: 0 }; },
+    actors: (F) => [hugoEdge(F, F_FLAT, { handR: [0.25, 0.8, 0.55], handL: [-0.25, 0.8, 0.55] })], props: (F) => lakeProps(F), world: () => GREY },
+  // 35 · "Tu enlèves ton manteau."
+  { id: "35a", f0: 12882, f1: 12917, place: "A", cam: faceCam((F) => hugoEdge(F), 12882, 12917, { d: [5.4, 5.0], ty: 0.8, side: 1.2, fov: 42 }), actors: (F) => [coatOff(F)], props: (F) => [...lakeProps(F), ...coatProp(F)], world: () => GREY },
+  // 35 · "Tu plonges..."
+  { id: "35b", f0: 12917, f1: 12942, place: "A", cam: move(12917, 12942, [[-1.8, 0.9, 21.4], [0.9, ICE_Y + 0.3, 20.2], 44], [[-1.7, 0.85, 21.3], [0.95, ICE_Y + 0.2, 20.4], 44]),
+    actors: (F) => [hugoDive(F)], props: (F) => [...lakeProps(F), ...coatProp(F), ...burst(F, 12928, HOLE)], world: () => GREY },
+  // 36 · under the ice: "L'eau est noire et silencieuse."
+  { id: "36a", f0: 12942, f1: 12999, place: "S", cam: move(12942, 12999, [[3.4, -2.5, 4.2], [0.3, -1.1, 0], 50], [[3.2, -2.4, 3.9], [0.4, -1.3, 0], 48], 0.6),
+    actors: (F) => [hugoS(F), leaS(F)], props: (F) => bubbles(F, hugoS) },
+  // 36 · "Tu ne sens rien."
+  { id: "36b", f0: 12999, f1: 13027, place: "S", cam: (F) => { const a = hugoS(13010); return { pos: ptOf(a, [0.6, 1.25, 2.4]), target: ptOf(a, [0, 1.15, 0]), fov: 34, roll: 0.8 * Math.sin(F / 30) }; },
+    actors: (F) => [hugoS(F), leaS(F)], props: (F) => bubbles(F, hugoS) },
+  // 36 · "Tu vois juste le bonnet rose de Léa, juste sous la glace."
+  { id: "36c", f0: 13027, f1: 13128, place: "S", cam: move(13027, 13128, [[0.2, -1.4, 2.6], [2.2, -0.2, 0.3], 40], [[0.8, -1.2, 2.2], [2.2, -0.25, 0.3], 36], 0.6),
+    actors: (F) => [hugoS(F), leaS(F)], props: (F) => bubbles(F, hugoS) },
+  // 36 · "Tu l'attrapes par le bras. Tu la pousses vers le trou."
+  { id: "36d", f0: 13128, f1: 13207, place: "S", cam: move(13128, 13207, [[1.6, -1.3, 3.4], [1.4, -0.6, 0.2], 46], [[0.9, -1.3, 3.2], [0.4, -0.6, 0.1], 46], 0.6),
+    actors: (F) => [hugoS(F), leaS(F)], props: (F) => bubbles(F, hugoS) },
+  // 36 · "Tes bras deviennent lourds... de plus en plus lourds."
+  { id: "36e", f0: 13207, f1: 13293, place: "S", cam: move(13207, 13293, [[1.4, -1.6, 2.4], [0.2, -0.9, 0.1], 42], [[1.2, -1.5, 2.1], [0.2, -0.9, 0.1], 40], 0.6),
+    actors: (F) => [hugoS(F), leaS(F)], props: (F) => bubbles(F, hugoS) },
+  // 36 · "Tu comptes dans ta tête. Une minute. Deux minutes."
+  { id: "36f", f0: 13293, f1: 13384, place: "S", cam: (F) => { const a = hugoS(13300); return { pos: ptOf(a, [-0.4, 1.2, 2.6]), target: ptOf(a, [0, 1.15, 0]), fov: mix(36, 32, ramp(F, 13293, 13384)), roll: 0.8 * Math.sin(F / 30) }; },
+    actors: (F) => [hugoS(F), leaS(F)], props: (F) => bubbles(F, hugoS), world: (F) => ({ stamp: F < 13358 ? { t: "1 MIN", f0: 13332, f1: 13356 } : { t: "2 MIN", f0: 13358, f1: 13384 } }) },
+  // 36 · "Tes doigts ne se ferment plus."
+  { id: "36g", f0: 13384, f1: 13434, place: "S", cam: (F) => { const h = handOf(hugoS(13390), "R"); return { pos: [h[0] + 0.55, h[1] - 0.15, h[2] + 0.5], target: h, fov: 34, roll: 0.8 * Math.sin(F / 30) }; },
+    actors: (F) => [hugoS(F), leaS(F)], props: (F) => bubbles(F, hugoS) },
+  // 37 · "Tu la soulèves avec les coudes, avec les épaules, avec tout ce qui te reste."
+  { id: "37a", f0: 13434, f1: 13553, place: "A", cam: move(13434, 13553, [[0.6, ICE_Y + 0.75, 19.0], [1.0, ICE_Y + 0.35, 20.6], 42], [[0.65, ICE_Y + 0.8, 19.15], [1.0, ICE_Y + 0.45, 20.6], 40]),
+    actors: (F) => [leaRise(F), hugoRise(F)], props: (F) => [...lakeProps(F, false), ...coatProp(F)], world: () => GREY },
+  // 37 · "Des mains l'attrapent et la tirent dehors."
+  { id: "37b", f0: 13553, f1: 13622, place: "A", cam: move(13553, 13622, [[2.9, 1.2, 22.6], [0.8, ICE_Y + 0.5, 20.0], 46], [[2.8, 1.2, 22.4], [0.8, ICE_Y + 0.5, 19.8], 46]),
+    actors: (F) => [leaRise(F), hugoRise(F), ...rescuers(F, leaRise(F))], props: (F) => [...lakeProps(F, false), ...coatProp(F)], world: () => GREY },
+  // 37 · "Puis d'autres mains t'attrapent, toi."
+  { id: "37c", f0: 13622, f1: 13685, place: "A", cam: move(13622, 13685, [[3.0, 1.25, 22.6], [1.2, ICE_Y + 0.5, 20.0], 46], [[3.0, 1.25, 22.3], [1.3, ICE_Y + 0.5, 19.8], 46]),
+    actors: (F) => [hugoRise(F), ...rescuers(F, hugoRise(F)), standA(LEA, LEA_OUT, F, { look: [0.5, 15], face: F_COLD, skin: [COLD_SKIN, 0.4] }, ICE_Y)], props: (F) => [...lakeProps(F, false), ...coatProp(F)], world: () => GREY },
+  // 38 · "Sur la berge, Léa tremble si fort que ses dents claquent."
+  { id: "38a", f0: 13685, f1: 13775, place: "A", cam: move(13685, 13775, [[0.7, 1.2, 14.3], [-0.3, 0.6, 16.5], 42], [[0.55, 1.2, 14.6], [-0.3, 0.6, 16.5], 40]),
+    actors: (F) => [leaBank(F), hugoBank(F)], props: (F) => [dogOnIce(F), ...hole(F)], world: () => GREY },
+  // 38 · "Tant mieux. Trembler, c'est son corps qui se bat."
+  { id: "38b", f0: 13775, f1: 13847, place: "A", cam: faceCam((F) => leaBank(F), 13775, 13847, { d: [2.6, 2.1], side: -0.5 }), actors: (F) => [leaBank(F), hugoBank(F)], props: (F) => [dogOnIce(F), ...hole(F)], world: () => GREY },
+  // 38 · "Mais elle est trempée, et personne n'a rien de sec."
+  { id: "38c", f0: 13847, f1: 13925, place: "A", cam: move(13847, 13925, [[3.4, 2.0, 13.0], [-0.4, 0.5, 16.4], 48], [[3.1, 1.9, 13.2], [-0.4, 0.5, 16.4], 46]),
+    actors: (F) => [leaBank(F), hugoBank(F), ...bankFolk(F)], props: (F) => [dogOnIce(F), ...hole(F)], world: () => GREY },
+  // 38 · "Alors tu ouvres ton sac d'école. Au fond, il y a l'écharpe rouge."
+  { id: "38d", f0: 13925, f1: 14025, place: "A", cam: move(13925, 14025, [[0.75, 1.25, 14.5], [0.15, 0.55, 16.3], 40], [[0.7, 1.2, 14.7], [0.15, 0.6, 16.3], 38]),
+    actors: (F) => [hugoBag(F), leaBank(F)], props: (F) => [bagGround(), ...(F >= 13975 ? scarfIn(hugoBag(F), mix(0.2, 0.9, ramp(F, 13975, 14000))) : [])], world: () => GREY },
+  // 38 · "Ta mère l'y a glissée ce matin, sans te le dire. Deux mètres de laine."
+  { id: "38e", f0: 14025, f1: 14122, place: "A", cam: faceCam((F) => scarfShow(F), 14025, 14122, { d: [4.6, 3.9], ty: 0.95, fov: 40 }),
+    actors: (F) => [scarfShow(F)], props: (F) => [bagGround(), ...scarfIn(scarfShow(F), F >= 14090 ? 2.0 : 1.1)], world: () => GREY },
+  // 38 · "Tu l'enroules autour de ta sœur. Un tour. Deux tours. Trois tours."
+  { id: "38f", f0: 14122, f1: 14228, place: "A", cam: move(14122, 14228, [[-0.2, 1.25, 14.6], [-0.25, 0.75, 16.5], 40], [[-0.2, 1.2, 14.9], [-0.3, 0.8, 16.5], 36]),
+    actors: (F) => [leaBank(F, { face: F_COLD }), hugoWrap(F)], props: (F) => [bagGround(), ...scarfRings(leaBank(F), turns(F))], world: () => GREY },
+  // 38 · "Le petit chien, lui, est revenu tout seul sur la berge."
+  { id: "38g", f0: 14228, f1: 14317, place: "A", cam: move(14228, 14317, [[-2.2, 0.8, 17.6], [0.8, ICE_Y + 0.2, 20.5], 44], [[-2.4, 0.75, 17.4], [-0.6, 0.2, 17.2], 44], 0.4),
+    actors: (F) => [leaBank(F), hugoBank(F)], props: (F) => [dogBack(F), bagGround(), ...hole(F), ...scarfRings(leaBank(F), 3)], world: () => GREY },
+  // 38 · "Il s'assoit à côté de Léa, comme si de rien n'était."
+  { id: "38h", f0: 14317, f1: 14389, place: "A", cam: move(14317, 14389, [[-0.4, 0.95, 14.6], [-0.75, 0.45, 16.6], 40], [[-0.45, 0.9, 14.8], [-0.75, 0.45, 16.6], 38]),
+    actors: (F) => [leaBank(F, { look: DOG_B, face: F_GRIN }), hugoBank(F)], props: (F) => [dogBack(F), bagGround(), ...scarfRings(leaBank(F), 3)], world: () => GREY },
+  // 39 · "À l'hôpital, Léa se réchauffe en quelques heures."
+  { id: "39a", f0: 14389, f1: 14468, place: "D", cam: move(14389, 14468, [[-0.4, 1.6, 5.4], [0.6, 1.0, 1.8], 46], [[-0.2, 1.55, 5.1], [0.6, 1.0, 1.8], 44]),
+    actors: (F) => [leaBed(F), momH(F)], props: (F) => [mug(leaBed(F)), ...scarfRings(leaBed(F), 3)], world: () => ({ bpm: 80 }) },
+  // 39 · "Elle demande des chocolats chauds et le nom du chien."
+  { id: "39b", f0: 14468, f1: 14546, place: "D", cam: faceCam(leaBed, 14468, 14546, { d: [2.8, 2.3], side: -0.3 }), actors: (F) => [leaBed(F)], props: (F) => [mug(leaBed(F)), ...scarfRings(leaBed(F), 3)], world: () => ({ bpm: 80 }) },
+  // 39 · "Toi, il faut plus longtemps."
+  { id: "39c", f0: 14546, f1: 14583, place: "D", cam: faceCam(hugoHands, 14546, 14583, { d: [3.6, 3.2], ty: 0.9, fov: 38 }), actors: (F) => [hugoHands(F)], props: (F) => handBalls(hugoHands(F), "#f6f7f9"), world: () => ({ bpm: 64 }) },
+  // 39 · "Tes doigts passent du blanc au rouge, puis au violet."
+  { id: "39d", f0: 14583, f1: 14660, place: "D", cam: (F) => { const a = hugoHands(14583), r = handOf(a, "R"), l = handOf(a, "L"), c: V3 = [(r[0] + l[0]) / 2, (r[1] + l[1]) / 2, (r[2] + l[2]) / 2];
+      return { pos: [c[0] + 0.15, c[1] + 0.3, c[2] + 0.75], target: c, fov: mix(34, 30, ramp(F, 14583, 14660)), roll: 0 }; },
+    actors: (F) => [hugoHands(F)], props: (F) => handBalls(hugoHands(F), fingerCol(F)), world: () => ({ bpm: 64 }) },
+  // 39 · "Les médecins les sauvent. Tous les dix. De justesse."
+  { id: "39e", f0: 14660, f1: 14748, place: "D", cam: move(14660, 14748, [[-0.4, 1.6, 5.7], [0.8, 1.05, 1.8], 46], [[-0.2, 1.58, 5.4], [0.8, 1.05, 1.8], 45]),
+    actors: (F) => [hugoBedside(F, F >= 14693 ? F_GRIN : F_FLAT), standA(DOCTOR, DOC, F, { look: HUGO_BED, face: F_GRIN, handR: [0.3, 1.25, 0.45] }, 0)], props: (F) => bandages(hugoBedside(F)), world: () => ({ bpm: 72 }) },
+  // 40 · "Le soir, Mamie Jeanne entre dans ta chambre avec ses aiguilles et une nouvelle pelote rouge."
+  { id: "40a", f0: 14748, f1: 14887, place: "D", cam: move(14748, 14887, [[1.8, 1.6, 5.6], [-0.8, 1.0, 2.4], 48], [[1.6, 1.55, 5.3], [-0.2, 1.0, 2.2], 46]),
+    actors: (F) => [hugoBedside(F, F_FLAT), mamieIn(F)], props: (F) => [...bandages(hugoBedside(F)), yarn(mamieIn(F))] },
+  // 40 · "Elle s'assoit au bord de ton lit."
+  { id: "40b", f0: 14887, f1: 14936, place: "D", cam: move(14887, 14936, [[0.6, 1.4, 4.4], [0.85, 0.95, 1.6], 42], [[0.65, 1.4, 4.2], [0.85, 0.95, 1.6], 40]),
+    actors: (F) => [hugoBedside(F, F_FLAT), mamieBed(F)], props: (F) => [...bandages(hugoBedside(F)), yarn(mamieBed(F))] },
+  // 40 · "Elle sort l'étiquette de sa poche. Tu vois..." (the label of the red scarf)
+  { id: "40c", f0: 14936, f1: 15040, place: "D", cam: move(14936, 15040, [[0.9, 1.4, 3.9], [1.0, 1.05, 1.6], 38], [[0.92, 1.4, 3.7], [1.0, 1.05, 1.6], 36]),
+    actors: (F) => [hugoBedside(F, F_FLAT), mamieBed(F, { label: true })], props: (F) => [...bandages(hugoBedside(F)), { kind: "box", at: handOf(mamieBed(F, { label: true }), "R"), size: [0.12, 0.07, 0.01], color: "#f1e2bd", rot: -0.35 }],
+    world: () => ({ card: "label", labelAt: [14950, 15036] }) },
+  // 40 · "Le jour est arrivé. Ce n'était juste pas toi qui avais froid."
+  { id: "40d", f0: 15040, f1: 15131, place: "D", cam: faceCam((F) => mamieBed(F), 15040, 15131, { d: [2.6, 2.1], side: 0.5 }), actors: (F) => [hugoBedside(F, F_SAD), mamieBed(F)], props: (F) => bandages(hugoBedside(F)) },
+  // 41 · "Tu ne sens toujours pas le froid... Tu ne le sentiras jamais."
+  { id: "41a", f0: 15131, f1: 15221, place: "A", cam: faceCam((F) => hugoNow(F, { face: F_FLAT }), 15131, 15221, { d: [2.6, 2.1], side: 0.3 }), actors: (F) => [hugoNow(F, { face: F_FLAT })], props: (F) => [...gloves(hugoNow(F)), bip(hugoNow(F), F)], world: () => ({ snow: { amount: 0.5 } }) },
+  // 41 · "Mais maintenant, tu portes des gants, un bonnet, et ton bip-bip."
+  { id: "41b", f0: 15221, f1: 15334, place: "A", cam: faceCam((F) => hugoNow(F, { handL: [-0.3, 0.85, 0.45] }), 15221, 15334, { d: [5.4, 4.6], ty: 0.85, fov: 40 }),
+    actors: (F) => [hugoNow(F, { handL: [-0.3, 0.85, 0.45], handR: [0.5, 0.3 + 0.5 * ramp(F, 15230, 15250), 0.3] })], props: (F) => { const a = hugoNow(F, { handL: [-0.3, 0.85, 0.45], handR: [0.5, 0.3 + 0.5 * ramp(F, 15230, 15250), 0.3] }); return [...gloves(a), bip(a, F)]; }, world: () => ({ snow: { amount: 0.5 } }) },
+  // 41 · "Pas parce que tu as froid... parce que des gens tiennent à toi."
+  { id: "41c", f0: 15334, f1: 15435, place: "A", cam: move(15334, 15435, [[0.6, 1.7, 7.4], [0.6, 1.0, 1.6], 46], [[0.6, 1.6, 6.6], [0.6, 1.0, 1.6], 44]),
+    actors: (F) => [hugoNow(F, { face: F_GRIN }), ...family(F)], props: (F) => [...gloves(hugoNow(F)), bip(hugoNow(F), F)], world: () => ({ snow: { amount: 0.5 } }) },
+  // 42 · "L'hiver suivant, au plongeon du nouvel an, tu restes sur la berge."
+  { id: "42a", f0: 15435, f1: 15531, place: "A", cam: move(15435, 15531, [[0.4, 1.7, 14.6], [7, 0, 25], 48], [[0.7, 1.7, 14.9], [7, 0, 25], 46]),
+    actors: (F) => [...adultsPlunge(F - SHIFT2), ...crowd(F), hugoNext(F), leaNext(F)], props: (F) => [...splashes(F - SHIFT2), ...nextProps(F)], world: () => ({ snow: { amount: 0.4 } }) },
+  // 42 · "Emmitouflé jusqu'au nez."
+  { id: "42b", f0: 15531, f1: 15571, place: "A", cam: faceCam((F) => hugoNext(F), 15531, 15571, { d: [2.4, 2.1], side: 0.4 }), actors: (F) => [hugoNext(F), leaNext(F)], props: (F) => nextProps(F), world: () => ({ snow: { amount: 0.4 } }) },
+  // 42 · "Avec Léa, et un petit chien noir qui s'appelle Glaçon."
+  { id: "42c", f0: 15571, f1: 15660, place: "A", cam: move(15571, 15660, [[2.0, 0.9, 20.0], [2.0, 0.4, 17.0], 42], [[2.0, 0.9, 19.6], [2.0, 0.4, 17.0], 40]),
+    actors: (F) => [hugoNext(F, F_GRIN), leaNext(F)], props: (F) => nextProps(F), world: () => ({ snow: { amount: 0.4 } }) },
+  // 42 · "Abonne-toi pour plus de Et si…"
+  { id: "42d", f0: 15660, f1: 15740, place: "A", cam: move(15660, 15740, [[2.0, 1.2, 20.4], [2.0, 0.5, 17.0], 46], [[3.5, 4.5, 25], [2.0, 0.5, 12], 52], 0.3),
+    actors: (F) => [hugoNext(F, F_GRIN), leaNext(F), ...crowd(F)], props: (F) => nextProps(F), world: () => ({ snow: { amount: 0.5 }, sub: 1 }) },
+];
+
+export const SHOTS: Shot[] = [...SHOTS1, ...SHOTS2, ...SHOTS3, ...SHOTS4];
 
 export const shotAt = (F: number) => SHOTS.find((s) => F >= s.f0 && F < s.f1) ?? SHOTS[SHOTS.length - 1];
 /** the end of what is animated so far (the rest of the voice is not cut yet) */
