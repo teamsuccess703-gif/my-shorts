@@ -15,7 +15,7 @@ import { mountHospital } from "./hospital";
 import { makeSnow } from "./snow";
 import { WIDTH, HEIGHT } from "./layout";
 import { D_SCALE } from "./acting";
-import { Explain, Label, Alarm } from "./Explain";
+import { Explain, Explain2, Explain3, Label, Alarm, Beep, Stamp, Night } from "./Explain";
 import { shotAt, CHUNKS, type Place, type World, type Prop } from "./film";
 
 type V3 = [number, number, number];
@@ -31,22 +31,41 @@ function mount(place: Place, scene: THREE.Scene, gl: THREE.WebGLRenderer): Mount
   }
   if (place === "C") {
     const S = mountSki(scene, gl);
-    return { sun: [0.6, 0.45, 0.35], shadow: "#6f82ad", update: (F, cam, w) => { S.setWind(Math.min(1, (w.snow?.wind ?? 4) / 9)); S.update(F, cam); }, site: () => ({ color: "#f6f2ea", ambient: "#c9d6ec" }) };
+    return { sun: [0.6, 0.45, 0.35], shadow: "#6f82ad", update: (F, cam, w) => { const wv = Math.min(1, (w.snow?.wind ?? 4) / 9), lf = w.lift ?? F; S.setWind(wv); S.update(lf, cam, { heroBar: 1, heroSwing: -(0.06 + 0.12 * wv) * Math.sin((lf / 30) * 1.3) }); }, site: () => ({ color: "#f6f2ea", ambient: "#c9d6ec" }) };
   }
   if (place === "D") {
     const D = mountHospital(scene, gl);
-    return { sun: [0.3, 0.85, 0.55], shadow: "#6a7a84", update: (F, cam) => D.update(F, cam), site: () => ({ color: "#f8fbff", ambient: "#dfe8ee" }) };
+    return { sun: [0.3, 0.85, 0.55], shadow: "#6a7a84", update: (F, cam, w) => D.update(F, cam, w.bpm ?? 72), site: () => ({ color: "#f8fbff", ambient: "#dfe8ee" }) };
   }
   // A (and S / E fall back to the village until they are built)
   const V = mountVillage(scene, gl), snow = makeSnow(scene);
   return { sun: [-0.55, 0.42, -0.62], shadow: "#6f82ad",
-    update: (F, cam, w) => { V.update(F, cam); snow.update(F, cam, w.snow ?? { amount: 0 }); }, site: () => ({ color: "#fff3e4", ambient: "#cfdcf2" }) };
+    update: (F, cam, w) => { V.update(F, cam); snow.update(F, cam, w.snow ?? { amount: 0 }); }, site: (w) => ({ color: lerpHex("#fff3e4", "#7d8fd0", w.night ?? 0), ambient: lerpHex("#cfdcf2", "#4a5688", w.night ?? 0) }) };
 }
 
 // ---------- props ----------
 const PM = (() => { const m = { snow: flatPaint("#f7fafe", 0.8), wafer: flatPaint("#d9a35b", 0.7), vanilla: flatPaint("#fbf1d6", 0.6), plaidA: flatPaint("#d9a52e", 0.9), plaidB: flatPaint("#b33a3a", 0.9), duvet: flatPaint("#e07a2e", 0.85) }; return m; })();
 function propMesh(p: Prop): THREE.Object3D {
   const s = p.s ?? 1;
+  if (p.kind === "bip") { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.045, 0.075), flatPaint("#3a3f4a", 0.6)); g.add(b);
+    const led = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 6), new THREE.MeshBasicMaterial({ color: s > 0.5 ? "#ff2a2a" : "#5a1a1a" })); led.position.set(0.025, 0.028, 0); g.add(led);
+    const scr = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.005, 0.045), new THREE.MeshBasicMaterial({ color: "#9fe0a0" })); scr.position.set(-0.02, 0.024, 0); g.add(scr);
+    if (s > 0.5) { const glow = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8), new THREE.MeshBasicMaterial({ color: "#ff3030", transparent: true, opacity: 0.35, depthWrite: false })); glow.position.copy(led.position); g.add(glow); }
+    g.position.set(...p.at); g.rotation.y = p.rot ?? 0; return g; }
+  if (p.kind === "basin") { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CylinderGeometry(s, s * 0.8, 0.16, 24, 1, true), flatPaint("#c7ced8", 0.5)); b.material.side = THREE.DoubleSide; b.position.y = 0.08; g.add(b);
+    const bot = new THREE.Mesh(new THREE.CircleGeometry(s * 0.8, 24), flatPaint("#c7ced8", 0.5)); bot.rotation.x = -Math.PI / 2; bot.position.y = 0.005; g.add(bot);
+    const wtr = new THREE.Mesh(new THREE.CircleGeometry(s * 0.96, 24), new THREE.MeshStandardMaterial({ color: "#8fc7e8", roughness: 0.1, transparent: true, opacity: 0.8 })); wtr.rotation.x = -Math.PI / 2; wtr.position.y = 0.12; g.add(wtr);
+    g.position.set(...p.at); return g; }
+  if (p.kind === "car") { const g = new THREE.Group(), body = flatPaint("#b8312f", 0.5), dark = flatPaint("#1d2230", 0.6), glass = new THREE.MeshStandardMaterial({ color: "#9fb8d8", roughness: 0.1, transparent: true, opacity: 0.25 });
+    const box = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
+    box(1.75, 0.55, 4.0, body, 0, 0.62, 0); box(1.7, 0.06, 2.0, body, 0, 1.55, -0.2);
+    [[-0.82, 0.75], [0.82, 0.75], [-0.82, -1.15], [0.82, -1.15]].forEach(([x, z]) => box(0.07, 0.62, 0.07, body, x, 1.22, z));
+    box(1.62, 0.6, 0.04, glass, 0, 1.22, 0.78);
+    [[-0.85, 1.3], [0.85, 1.3], [-0.85, -1.3], [0.85, -1.3]].forEach(([x, z]) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.25, 16), dark); w.rotation.z = Math.PI / 2; w.position.set(x, 0.33, z); g.add(w); });
+    [-0.6, 0.6].forEach((x) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.14, 0.05), new THREE.MeshBasicMaterial({ color: "#fff4c8" })); l.position.set(x, 0.72, 2.02); g.add(l);
+      const beam = new THREE.Mesh(new THREE.ConeGeometry(1.4, 7, 20, 1, true), new THREE.MeshBasicMaterial({ color: "#fff2b0", transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide })); beam.rotation.x = -Math.PI / 2; beam.position.set(x, 0.6, 5.5); g.add(beam); });
+    [-0.6, 0.6].forEach((x) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 0.05), new THREE.MeshBasicMaterial({ color: "#ff3a2a" })); l.position.set(x, 0.72, -2.02); g.add(l); });
+    g.position.set(...p.at); g.rotation.y = p.rot ?? 0; return g; }
   if (p.kind === "igloo") { const g = new THREE.Group(), m = PM.snow, ink = flatPaint("#b9c8dc", 0.9);
     const d = new THREE.Mesh(new THREE.SphereGeometry(s, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), m); d.castShadow = true; d.receiveShadow = true; g.add(d);
     [0.3, 0.55, 0.78].forEach((a) => { const r = new THREE.Mesh(new THREE.TorusGeometry(s * Math.cos(a) + 0.005, 0.012, 6, 40), ink); r.rotation.x = Math.PI / 2; r.position.y = s * Math.sin(a); g.add(r); });
@@ -92,7 +111,7 @@ const Stage: React.FC = () => {
   const F = useCurrentFrame(), place = shotAt(F).place;
   const bg = place === "B" ? "#2a2433" : place === "D" ? "#25303a" : "#d7e4f2";
   return (
-    <AbsoluteFill style={{ backgroundColor: bg }}>
+    <AbsoluteFill style={{ backgroundColor: bg, filter: (shotAt(F).world?.(F).blur ?? 0) > 0.05 ? `blur(${shotAt(F).world?.(F).blur}px)` : undefined }}>
       <ThreeCanvas key={place} width={WIDTH} height={HEIGHT} shadows gl={{ antialias: true, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 45, near: 0.03, far: 2500 }}>
         <Inner place={place} />
       </ThreeCanvas>
@@ -102,7 +121,7 @@ const Stage: React.FC = () => {
 
 /** the 2D cards and the red pulse, driven by the shot's world */
 const Overlays: React.FC = () => { const F = useCurrentFrame(), w = shotAt(F).world?.(F) ?? {};
-  return <><Alarm k={w.alarm ?? 0} /><Label on={w.card === "label"} /><Explain /></>; };
+  return <><Night k={w.night ?? 0} /><Alarm k={w.alarm ?? 0} /><Beep on={!!w.beep} /><Stamp s={w.stamp} /><Label on={w.card === "label"} /><Explain /><Explain2 /><Explain3 /></>; };
 
 /** the title of the video, frosty, over scene 5 */
 const Title: React.FC = () => {

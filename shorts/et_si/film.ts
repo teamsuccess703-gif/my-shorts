@@ -5,16 +5,19 @@ import { local } from "../../kit/character/skeleton";
 import { blinkAt, ramp, mix, talk, type Word } from "../../kit/character/motion";
 import type { Style3 } from "../../kit/character/build";
 import { stance, sit, walkLine, towards, m2D, D_SCALE } from "./acting";
-import { HUGO, HUGO_PJ, HUGO_JACKET, LEA, MALIK, MALIK_ONION, MOTHER, MAMIE, VILLAGER_A, VILLAGER_B, VILLAGER_C, KID_A, KID_B, type CastMember } from "./cast";
+import { HUGO, HUGO_PJ, HUGO_JACKET, LEA, MALIK, MALIK_ONION, MOTHER, MAMIE, VILLAGER_A, VILLAGER_B, VILLAGER_C, KID_A, KID_B, DOCTOR, HUGO_COAT, type CastMember } from "./cast";
 import { groundAt, HOUSE, ICE_Y, BUOY } from "./layout";
 import { SPOTS } from "./house";
+import { HSPOTS } from "./hospital";
+import { LIFT, chairAt, SEAT_DROP, skiGround } from "./ski";
 import { WORDS_FR } from "./words_fr";
 
 export type Place = "A" | "B" | "C" | "D" | "S" | "E";
 export type Cam = { pos: V3; target: V3; fov: number; roll?: number };
 export type Actor = { id: string; style: Style3; pose: Pose3; y: number };
-export type Prop = { kind: "ball" | "lump" | "cone" | "duvet" | "plaidA" | "plaidB" | "box" | "igloo"; at: V3; s?: number; size?: V3; rot?: number; color?: string };
-export type World = { snow?: { wind?: number; fall?: number; amount?: number }; thermostat?: number; windows?: [number, number]; evening?: number; title?: number; card?: "explain" | "label"; alarm?: number };
+export type Prop = { kind: "ball" | "lump" | "cone" | "duvet" | "plaidA" | "plaidB" | "box" | "igloo" | "bip" | "basin" | "car"; at: V3; s?: number; size?: V3; rot?: number; color?: string };
+export type World = { snow?: { wind?: number; fall?: number; amount?: number }; thermostat?: number; windows?: [number, number]; evening?: number; title?: number; card?: "explain" | "label" | "explain2" | "explain3"; alarm?: number;
+  lift?: number; beep?: boolean; stamp?: { t: string; sub?: string; f0: number; f1?: number; color?: string }; blur?: number; night?: number; bpm?: number };
 export type Shot = { id: string; f0: number; f1: number; place: Place; cam: (F: number) => Cam; actors: (F: number) => Actor[]; props?: (F: number) => Prop[]; world?: (F: number) => World };
 
 // ---------- helpers ----------
@@ -63,9 +66,9 @@ const standA = (m: CastMember, atM: [number, number], F: number, o: StandOpts = 
   return { id: m.id, style: o.style ?? (o.skin ? tinted(m, o.skin[0], o.skin[1]) : m.style), pose, y: (floorY ?? groundAt(atM[0], atM[1])) - (o.sink ?? 0) };
 };
 /** walking from A to B (world metres) from f0, arms swinging; stands at B after */
-const walkA = (m: CastMember, A: [number, number], B: [number, number], f0: number, F: number, o: { face?: Face; style?: Style3; handsToMouth?: boolean; floorY?: number; look?: [number, number]; speed?: number } = {}): Actor => {
+const walkA = (m: CastMember, A: [number, number], B: [number, number], f0: number, F: number, o: { face?: Face; style?: Style3; handsToMouth?: boolean; floorY?: number; look?: [number, number]; speed?: number; ground?: (x: number, z: number) => number } = {}): Actor => {
   const Fe = f0 + (F - f0) * (o.speed ?? 1), w = walkLine(D2(A), D2(B), f0, Fe);
-  if (!w.walking && Fe >= w.end) return standA(m, B, F, { face: o.face, look: o.look ?? [B[0] + (B[0] - A[0]), B[1] + (B[1] - A[1])], style: o.style }, o.floorY);
+  if (!w.walking && Fe >= w.end) return standA(m, B, F, { face: o.face, look: o.look ?? [B[0] + (B[0] - A[0]), B[1] + (B[1] - A[1])], style: o.style }, o.floorY ?? (o.ground ? o.ground(B[0], B[1]) : undefined));
   const turn = w.heading, sw = 0.28 * w.forwardR;
   const hR: V3 = o.handsToMouth ? local(w.hips, turn, 0.08, 1.55, 0.42) : local(w.hips, turn, 0.5, 0.3, 0.12 - sw);
   const hL: V3 = o.handsToMouth ? local(w.hips, turn, -0.08, 1.5, 0.42) : local(w.hips, turn, -0.5, 0.3, 0.12 + sw);
@@ -74,7 +77,7 @@ const walkA = (m: CastMember, A: [number, number], B: [number, number], f0: numb
     elbowPoleR: local([0, 0, 0], turn, 1, -0.3, -0.4), elbowPoleL: local([0, 0, 0], turn, -1, -0.3, -0.4), kneePoleR: local([0, 0, 0], turn, 0.2, 0, 1), kneePoleL: local([0, 0, 0], turn, -0.2, 0, 1),
     head: { turn, tilt: 0.03, dy: 0 }, face };
   const mid: [number, number] = [w.hips[0] * D_SCALE, w.hips[2] * D_SCALE];
-  return { id: m.id, style: o.style ?? m.style, pose, y: o.floorY ?? groundAt(mid[0], mid[1]) };
+  return { id: m.id, style: o.style ?? m.style, pose, y: o.floorY ?? (o.ground ?? groundAt)(mid[0], mid[1]) };
 };
 /** a hand position in world metres → in the character's D space (group at height y) */
 const handW = (p: V3, y: number): V3 => [m2D(p[0]), m2D(p[1] - y), m2D(p[2])];
@@ -536,7 +539,223 @@ const SHOTS2: Shot[] = [
     actors: (F) => [hugoBuild(F, { look: [-16.5, -19.5], face: F_FLAT, skin: [PALE, 0.9], handR: [0.5, 0.1, 0.15], handL: [-0.5, 0.1, 0.15] }), walkA(MALIK, MALIK_IG, [-16.5, -19.5], 7121, F, { face: F_O, speed: 2.1 })],
     props: () => [igloo()], world: () => ({ snow: { amount: 0.5 } }) },
 ];
-export const SHOTS: Shot[] = [...SHOTS1, ...SHOTS2];
+
+// ---------- block 3 (scenes 19-28, frames 7165-10738) ----------
+const F_SAD: Face = { eyes: "moon", lid: 0.5, mouth: "wavy", brows: { ang: 0.32, height: 0.06 }, eyesY: 0.02 };
+const F_CRY: Face = { eyes: "line", mouth: "wavy", brows: { ang: 0.36, height: 0.07 }, eyesY: 0.02 };
+const F_DAZED: Face = { eyes: "moon", lid: 0.65, mouth: "o", brows: { ang: 0.15, height: 0.0 }, eyesY: 0.02 };
+const bandages = (a: Actor): Prop[] => (["R", "L"] as const).map((s) => ({ kind: "ball", at: handOf(a, s), s: 0.085, color: "#f6f7f9" }));
+/** the bip-bip on Hugo's left wrist; its light blinks red when it rings */
+const BEEPS = [8160, 8319, 8353, 8620, 7880, 8050];
+const ringing = (F: number) => BEEPS.some((b) => F >= b && F < b + 22) && Math.floor(F / 4) % 2 === 0;
+const bip = (a: Actor, F: number): Prop => { const h = handOf(a, "L"); return { kind: "bip", at: [h[0], h[1] + 0.07, h[2]], s: ringing(F) ? 1 : 0, rot: a.pose.turn }; };
+
+// 19 · the kitchen: a basin of lukewarm water, the mother says nothing
+const KT = SPOTS.kitchenTable, HUGO_KT: [number, number] = [KT.x, KT.z + 0.7], MOM_KT: [number, number] = [KT.x + 0.75, KT.z + 0.35];
+const basin = (): Prop => ({ kind: "basin", at: [KT.x, 0.78, KT.z + 0.15], s: 0.26 });
+const hugoBasin = (F: number, face: Face = F_FLAT): Actor => {
+  const turn = Math.PI, pose = sit({ at: D2(HUGO_KT), turn, seatY: m2D(0.5), floorY: 0, head: { turn: turn + 0.1, tilt: 0.04 },
+    handR: [0, 0, 0], handL: [0, 0, 0], handRAt: handW([KT.x - 0.08, 0.86, KT.z + 0.15], 0), handLAt: handW([KT.x + 0.08, 0.86, KT.z + 0.17], 0), face: { ...face, blink: blinkAt(F, BL) } });
+  return { id: "hugo", style: HUGO.style, pose, y: 0 };
+};
+const stool = (): Prop => ({ kind: "box", at: [HUGO_KT[0], 0.24, HUGO_KT[1] + 0.05], size: [0.42, 0.48, 0.42], color: "#9a6a3c" });
+
+// 20 · the hospital
+const HB = HSPOTS.bed, HUGO_BED: [number, number] = [HB.x - 0.1, HB.z + 0.42], DOC: [number, number] = [1.85, 2.75], MOM_H: [number, number] = [-0.85, 2.55];
+const hugoBedside = (F: number, face: Face = F_FLAT): Actor => {
+  const turn = 0.25, pose = sit({ at: D2(HUGO_BED), turn, seatY: m2D(HB.topY + 0.04), floorY: 0, head: { turn: turn + 0.2, tilt: 0.03 }, handR: [0.2, 0.3, 0.42], handL: [-0.2, 0.3, 0.42], face: { ...face, blink: blinkAt(F, BL) } });
+  return { id: "hugo", style: HUGO_PJ.style, pose, y: 0 };
+};
+const W_DOC = wordsIn(7361, 7728);
+const doctor = (F: number) => standA(DOCTOR, DOC, F, { look: HUGO_BED, face: F_FLAT, words: W_DOC, handR: [0.4, 0.75, 0.35] }, 0);
+const momH = (F: number) => standA(MOTHER, MOM_H, F, { look: HUGO_BED, face: F_SAD, handR: [0.15, 0.85, 0.4], handL: [-0.15, 0.85, 0.4] }, 0);
+
+// 21 · the bip-bip, Léa delighted
+const HUGO_LR: [number, number] = [-1.0, 2.6], MOM_LR: [number, number] = [-0.3, 2.85], LEA_LR: [number, number] = [-0.25, 3.15];
+const hugoBip = (F: number, o: StandOpts = {}) => standA(HUGO, HUGO_LR, F, { look: [0.6, 5.2], face: F_FLAT, handL: [-0.3, 0.85, 0.45], ...o }, 0);
+const momBip = (F: number) => { const h = handOf(hugoBip(F), "L"); return standA(MOTHER, MOM_LR, F, { look: HUGO_LR, face: MOTHER.face, handRAt: handW([h[0] + 0.05, h[1] + 0.07, h[2] + 0.05], 0) }, 0); };
+const W_LEA_BIP = wordsIn(8040, 8076);
+const leaBip = (F: number) => standA(LEA, LEA_LR, F, { look: HUGO_LR, face: F_LAUGH(F), words: W_LEA_BIP, bob: Math.abs(Math.sin(F * 0.3)) * 0.25, handR: [0.3, 1.0, 0.55] }, 0);
+
+// 22 · the chairlift in the wind, the refuge
+const T0L = Math.round((50 / LIFT.speed) * 30);
+const LT = (F: number) => T0L + Math.min(F, 8423) - 8080;
+const seatOf = (F: number, ahead = 0) => { const p = chairAt(1, (LIFT.speed * LT(F)) / 30 + ahead * LIFT.spacing); return { x: p.x, y: p.y + 0.15 - SEAT_DROP + 0.05, z: p.z - 0.05 }; };
+function rider(m: CastMember, F: number, side: 1 | -1, ahead = 0, o: { face?: Face; headOff?: number; handL?: V3; handR?: V3; words?: Word[] } = {}): Actor {
+  const c = seatOf(F, ahead), turn = Math.PI, k = m.style.size ?? 1; let face = o.face ?? m.face; if (o.words) face = speak(face, F, o.words);
+  const pose = sit({ at: D2([c.x + side * 0.35, c.z]), turn, seatY: m2D(0.5) / k, floorY: 0, feetOut: 0.55, head: { turn: turn + (o.headOff ?? 0), tilt: 0.03 },
+    handR: o.handR ?? [0.3, 0.4, 0.42], handL: o.handL ?? [-0.3, 0.4, 0.42], face: { ...face, blink: blinkAt(F, BL.map((b) => b + side * 7 + ahead * 13)) } });
+  return { id: m.id + "_" + ahead, style: m.style, pose, y: c.y - 0.5 };
+}
+const liftCast = (F: number, hugoFace: Face = F_FLAT, turnBack = 0) => [rider(HUGO_COAT, F, 1, 0, { face: hugoFace, handL: [-0.15, 0.75, 0.5] }), rider(MALIK, F, -1, 0, { face: F_COLD }),
+  rider(KID_A, F, 1, 1, { headOff: 2.4 * turnBack, face: turnBack > 0.5 ? F_O : F_COLD }), rider(KID_B, F, -1, 1, { headOff: -2.4 * turnBack, face: turnBack > 0.5 ? F_O : F_COLD })];
+const liftProps = (F: number) => [bip(rider(HUGO_COAT, F, 1, 0, { handL: [-0.15, 0.75, 0.5] }), F)];
+const followSeat = (dx: number, dy: number, dz: number, tx: number, ty: number, tz: number, fov: number, ahead = 0) => (F: number): Cam => { const c = seatOf(F, ahead);
+  return { pos: [c.x + dx, c.y + dy, c.z + dz], target: [c.x + tx, c.y + ty, c.z + tz], fov, roll: 1.2 * Math.sin(F / 20) }; };
+const RF = { x: 16, z: -98 }, gS = (p: [number, number]) => skiGround(p[0], p[1]);
+const PATH = { malikA: [9.6, -91.5] as [number, number], malikB: [13.8, -95.6] as [number, number], hugoA: [8.7, -90.6] as [number, number], hugoB: [12.9, -94.7] as [number, number] };
+const W_ALLEZ = wordsIn(8484, 8543);
+const malikPull = (F: number) => F < 8560 ? walkA(MALIK, PATH.malikA, PATH.malikB, 8430, F, { face: F_COLD, ground: skiGround }) : standA(MALIK, PATH.malikB, F, { look: PATH.hugoB, face: F_COLD, words: W_ALLEZ }, gS(PATH.malikB));
+const hugoPulled = (F: number, face: Face = F_ANGRY) => F < 8560 ? walkA(HUGO_COAT, PATH.hugoA, PATH.hugoB, 8436, F, { face, ground: skiGround }) : standA(HUGO_COAT, PATH.hugoB, F, { look: PATH.malikB, face, handL: [-0.3, 0.85, 0.45] }, gS(PATH.hugoB));
+const malikPullTalk = (F: number) => { const a = malikPull(F); if (F >= 8484 && F < 8543) { a.pose.face = speak(a.pose.face, F, W_ALLEZ); } return a; };
+
+// 23 · the night of February: the window wide open, the bip-bip left on the desk
+const DESK = SPOTS.desk, BW = SPOTS.bedroomWindow;
+const bipDesk = (F: number): Prop => ({ kind: "bip", at: [DESK.x + 0.25, DESK.topY + 0.03, DESK.z + 0.15], s: Math.floor(F / 10) % 3 === 0 ? 1 : 0, rot: 0 });
+const winBed = (F: number) => ramp(F, 8808, 8830);
+const hugoWindow = (F: number) => { const hand = (dx: number): V3 => handW([BW.x + dx, 1.45, 0.3], 0);
+  return standA(HUGO, [BW.x + 0.1, 0.85], F, { look: [BW.x, 0], face: F_HOT, handRAt: hand(0.35), handLAt: hand(-0.35) }, 0); };
+
+// 24 · the confused morning
+const sway = (F: number) => 0.06 * Math.sin(F / 9);
+const hugoDazed = (atM: [number, number], F: number, o: StandOpts = {}) => standA(HUGO, atM, F, { face: F_DAZED, skin: [COLD_SKIN, 0.6], headTilt: 0.12 * Math.sin(F / 13), lean: [sway(F), 0], ...o }, 0);
+const FRIDGE = SPOTS.fridge, HUGO_FR: [number, number] = [FRIDGE.x + 0.05, FRIDGE.z + 1.05];
+const shirtUp = (F: number) => Math.max(Math.sin(Math.PI * ramp(F, 9150, 9186)), Math.sin(Math.PI * ramp(F, 9192, 9228)));
+const MOM_K: [number, number] = [-6.1, 2.1], HUGO_K: [number, number] = [-5.3, 1.75];
+
+// 25 · 34 degrees
+const SOFA2 = SPOTS.sofa;
+const hugoSofa = (F: number) => { const at = D2([SOFA2.x - 0.3, SOFA2.z + 0.08]), turn = 0;
+  return { id: "hugo", style: tinted(HUGO, COLD_SKIN, 0.6), pose: sit({ at, turn, seatY: m2D(SOFA2.seatY + 0.07), floorY: 0, head: { turn: 0.3, tilt: 0.1 }, handR: [0.3, 0.2, 0.45], handL: [-0.3, 0.2, 0.45], face: { ...F_DAZED, blink: blinkAt(F, BL) } }), y: 0 } as Actor; };
+const momThermo = (F: number) => standA(MOTHER, [SOFA2.x + 0.4, SOFA2.z + 0.85], F, { look: [SOFA2.x - 0.3, SOFA2.z], face: F_SAD, handRAt: handW([SOFA2.x - 0.12, 1.22, SOFA2.z + 0.22], 0) }, 0);
+const thermoProp = (F: number): Prop => { const h = handOf(momThermo(F), "R"); return { kind: "box", at: [h[0] - 0.05, h[1], h[2]], size: [0.12, 0.025, 0.025], color: "#f4f6f8", rot: 0.3 }; };
+
+// 26 · the car in the night
+const carX = (F: number) => -34 + (6.5 * (F - 9802)) / 30, CAR_Z = 0.9;
+const car = (F: number): Prop => ({ kind: "car", at: [carX(F), groundAt(carX(F), CAR_Z), CAR_Z], rot: Math.PI / 2 });
+const inCar = (m: CastMember, F: number, dz: number, face: Face, style?: Style3): Actor => {
+  const x = carX(F) + 0.1, turn = Math.PI / 2, k = m.style.size ?? 1;
+  const pose = sit({ at: D2([x, CAR_Z + dz]), turn, seatY: m2D(0.45) / k, floorY: 0, head: { turn: turn + (dz > 0 ? 0.25 : -0.1), tilt: 0.03 }, handR: [0.25, 0.75, 0.55], handL: [-0.25, 0.75, 0.55], face: { ...face, blink: face.eyes === "line" ? 0 : blinkAt(F, BL) } });
+  return { id: m.id + "car", style: style ?? m.style, pose, y: groundAt(x, CAR_Z) + 0.12 };
+};
+const carCast = (F: number) => [inCar(MOTHER, F, -0.38, F_CRY), inCar(HUGO, F, 0.38, F_DAZED, tinted(HUGO, COLD_SKIN, 0.6).style)];
+const followCar = (dx: number, dy: number, dz: number, tx: number, ty: number, tz: number, fov: number) => (F: number): Cam => { const x = carX(F);
+  return { pos: [x + dx, dy, CAR_Z + dz], target: [x + tx, ty, CAR_Z + tz], fov, roll: 0.6 * Math.sin(F / 25) }; };
+
+// 27 · after that night, everything changes
+const BUS2 = { malik: [14.4, 3.45] as [number, number], hugo: [13.4, 3.0] as [number, number] };
+const malikChecks = (F: number) => { const peek = Math.sin(Math.PI * ramp(F, 10305, 10345));
+  return standA(MALIK, BUS2.malik, F, { look: peek > 0.3 ? BUS2.hugo : [13.0, -1.0], face: peek > 0.3 ? F_SAD : F_FLAT, lean: [-0.12 * peek, 0] }); };
+
+// 28 · Léa asks Mamie, Hugo hears it through the door
+const LEA_M: [number, number] = [ARM.x + 0.95, ARM.z + 0.55];
+const W_LEA_M = wordsIn(10480, 10650);
+const leaAsks = (F: number) => standA(LEA, LEA_M, F, { look: [ARM.x, ARM.z], face: F_SAD, words: W_LEA_M, handR: [0.3, 0.5, 0.35], handL: [-0.3, 0.5, 0.35] }, 0);
+const HUGO_DOOR: [number, number] = [-5.05, 1.45];
+
+const SHOTS3: Shot[] = [
+  // 19 · "Ta mère arrive en dix minutes, encore en blouse de travail."
+  { id: "19a", f0: 7165, f1: 7252, place: "B", cam: move(7165, 7252, [[-5.0, 1.65, 7.0], [-6.8, 1.0, 2.9], 46], [[-5.2, 1.6, 6.6], [-6.8, 1.0, 2.9], 45]),
+    actors: (F) => [hugoBasin(F), walkA(MOTHER, [-4.6, 4.6], MOM_KT, 7172, F, { face: F_SAD, floorY: 0, speed: 1.6, look: [KT.x, KT.z + 0.15] })], props: () => [basin(), stool()] },
+  // 19 · "Elle te plonge les mains dans une bassine d'eau tiède, et elle ne dit pas un mot."
+  { id: "19b", f0: 7252, f1: 7361, place: "B", cam: move(7252, 7361, [[-6.0, 1.45, 5.1], [-7.0, 0.95, 3.0], 38], [[-6.15, 1.42, 4.85], [-7.0, 0.95, 3.0], 36]),
+    actors: (F) => [hugoBasin(F), standA(MOTHER, MOM_KT, F, { look: [KT.x, KT.z + 0.15], face: F_SAD, handRAt: handW([KT.x + 0.12, 0.9, KT.z + 0.1], 0), handLAt: handW([KT.x + 0.02, 0.9, KT.z + 0.24], 0) }, 0)], props: () => [basin(), stool()] },
+  // 20 · "Le médecin parle d'une gelure superficielle."
+  { id: "20a", f0: 7361, f1: 7438, place: "D", cam: move(7361, 7438, [[-0.4, 1.6, 5.7], [0.8, 1.05, 1.8], 46], [[-0.2, 1.58, 5.4], [0.8, 1.05, 1.8], 45]),
+    actors: (F) => [hugoBedside(F), doctor(F), momH(F)], props: (F) => bandages(hugoBedside(F)), world: () => ({ bpm: 72 }) },
+  // 20 · the card: the skin freezes under 0 °C; pain is an alarm (Explain2) over the doctor talking
+  { id: "20b", f0: 7438, f1: 7733, place: "D", cam: move(7438, 7733, [[0.6, 1.55, 5.4], [1.5, 1.2, 2.2], 42], [[0.8, 1.55, 5.0], [1.5, 1.2, 2.2], 40]),
+    actors: (F) => [hugoBedside(F), doctor(F), momH(F)], props: (F) => bandages(hugoBedside(F)), world: () => ({ bpm: 72, card: "explain2" }) },
+  // 21 · "Depuis, ta mère te colle un petit thermomètre sur le bras chaque fois que tu sors."
+  { id: "21a", f0: 7733, f1: 7856, place: "B", cam: move(7733, 7856, [[0.7, 1.5, 5.4], [-0.7, 1.1, 2.6], 44], [[0.5, 1.5, 5.0], [-0.7, 1.1, 2.6], 42]),
+    actors: (F) => [hugoBip(F), momBip(F)], props: (F) => [bip(hugoBip(F), F)] },
+  // 21 · "Il sonne quand ta peau refroidit trop. Tu trouves ça humiliant."
+  { id: "21b", f0: 7856, f1: 7958, place: "B", cam: move(7856, 7958, [[-0.6, 1.4, 4.0], [-1.0, 1.25, 2.6], 38], [[-0.65, 1.42, 3.8], [-1.0, 1.28, 2.6], 37]),
+    actors: (F) => [hugoBip(F, { face: F >= 7919 ? F_FLAT : F_O })], props: (F) => [bip(hugoBip(F), F)], world: () => ({ beep: true }) },
+  // 21 · "Léa, elle, trouve ça génial. Elle l'appelle ton bip-bip."
+  { id: "21c", f0: 7958, f1: 8080, place: "B", cam: move(7958, 8080, [[0.5, 1.25, 5.2], [-0.6, 0.95, 2.8], 42], [[0.35, 1.25, 4.9], [-0.6, 0.95, 2.8], 41]),
+    actors: (F) => [hugoBip(F, { look: LEA_LR, face: F_FLAT }), leaBip(F)], props: (F) => [bip(hugoBip(F, { look: LEA_LR }), F)], world: () => ({ beep: true }) },
+  // 22 · "À la sortie de ski avec la classe, il sonne dès le premier télésiège."
+  { id: "22a", f0: 8080, f1: 8188, place: "C", cam: followSeat(-2.4, 1.4, -4.6, 0, 0.45, 0, 50), actors: (F) => liftCast(F), props: (F) => liftProps(F), world: (F) => ({ lift: LT(F), snow: { wind: 4 }, beep: true }) },
+  // 22 · "Là-haut, le vent souffle fort, et le froid ressenti tombe à moins vingt-cinq."
+  { id: "22b", f0: 8188, f1: 8319, place: "C", cam: followSeat(7.5, 1.2, 1.5, 0, 0.3, 0, 46), actors: (F) => liftCast(F), props: (F) => liftProps(F),
+    world: (F) => ({ lift: LT(F), snow: { wind: 9 }, stamp: { t: "−25 °C", sub: "RESSENTI", f0: 8255 } }) },
+  // 22 · "Bip-bip. Bip-bip."
+  { id: "22c", f0: 8319, f1: 8383, place: "C", cam: followSeat(0.3, 0.95, -1.55, 0.3, 0.75, 0, 38), actors: (F) => liftCast(F, F_FLAT), props: (F) => liftProps(F), world: (F) => ({ lift: LT(F), snow: { wind: 8 }, beep: true }) },
+  // 22 · "Toute la cabine se retourne." the kids on the chair ahead turn round
+  { id: "22d", f0: 8383, f1: 8423, place: "C", cam: followSeat(0.0, 1.2, 1.2, 0, 0.6, -14, 30), actors: (F) => liftCast(F, F_FLAT, ramp(F, 8386, 8396)), props: (F) => liftProps(F),
+    world: (F) => ({ lift: LT(F), snow: { wind: 8 } }) },
+  // 22 · "Malik te tire par la manche jusqu'au chalet. Allez. Dix minutes au chaud."
+  { id: "22e", f0: 8423, f1: 8543, place: "C", cam: move(8423, 8543, [[5.4, skiGround(5.4, -86) + 2.2, -86], [13, skiGround(13, -95) + 1.0, -95], 46], [[6.2, skiGround(6.2, -87) + 2.0, -87], [13.4, skiGround(13.4, -95.5) + 1.0, -95.5], 44]),
+    actors: (F) => [malikPullTalk(F), hugoPulled(F)], props: (F) => [bip(hugoPulled(F), F)], world: () => ({ lift: LT(8423), snow: { wind: 6 } }) },
+  // 22 · "Tu râles... Tu n'as pas froid, toi."
+  { id: "22f", f0: 8543, f1: 8614, place: "C", cam: move(8543, 8614, [[11.6, gS(PATH.hugoB) + 1.5, -93.2], [12.9, gS(PATH.hugoB) + 1.35, -94.7], 38], [[11.7, gS(PATH.hugoB) + 1.5, -93.35], [12.9, gS(PATH.hugoB) + 1.38, -94.7], 37]),
+    actors: (F) => [hugoPulled(F, F_ANGRY), malikPullTalk(F)], props: (F) => [bip(hugoPulled(F), F)], world: () => ({ lift: LT(8423), snow: { wind: 6 } }) },
+  // 22 · "Mais ton bip-bip, lui, ne ment pas."
+  { id: "22g", f0: 8614, f1: 8676, place: "C", cam: move(8614, 8676, [[12.2, gS(PATH.hugoB) + 1.1, -93.8], [12.75, gS(PATH.hugoB) + 0.95, -94.6], 30], [[12.25, gS(PATH.hugoB) + 1.1, -93.85], [12.75, gS(PATH.hugoB) + 0.95, -94.6], 29]),
+    actors: (F) => [hugoPulled(F, F_FLAT)], props: (F) => [bip(hugoPulled(F), F)], world: () => ({ lift: LT(8423), snow: { wind: 6 }, beep: true }) },
+  // 23 · "Puis il y a cette nuit de février. Tu as chaud dans ta chambre, enfin, tu crois."
+  { id: "23a", f0: 8676, f1: 8804, place: "B", cam: move(8676, 8804, [[5.6, 1.65, 5.6], [5.6, 1.15, 1.0], 46], [[5.6, 1.6, 5.1], [5.6, 1.15, 1.0], 44]),
+    actors: (F) => [standA(HUGO, [5.7, 1.7], F, { look: [5.6, 5.4], face: F_HOT, handR: [0.3, 1.35 + 0.1 * Math.sin(F * 0.9), 0.45] }, 0)], props: (F) => [bipDesk(F)], world: () => ({ evening: 1 }) },
+  // 23 · "Tu ouvres grand la fenêtre…"
+  { id: "23b", f0: 8804, f1: 8840, place: "B", cam: move(8804, 8840, [[5.9, 1.55, 3.4], [4.7, 1.35, 0.3], 44], [[5.85, 1.55, 3.3], [4.7, 1.35, 0.3], 43]),
+    actors: (F) => [hugoWindow(F)], props: (F) => [bipDesk(F)], world: (F) => ({ evening: 1, windows: [0, winBed(F)] }) },
+  // 23 · "…et tu t'endors."
+  { id: "23c", f0: 8840, f1: 8874, place: "B", cam: move(8840, 8874, [[5.3, 1.6, 5.6], [6.2, 0.95, 0.8], 46], [[5.4, 1.55, 5.3], [6.2, 0.95, 0.8], 45]),
+    actors: (F) => [hugoInBed(F, F_SLEEP)], props: (F) => [DUVET, bipDesk(F)], world: () => ({ evening: 1, windows: [0, 1] }) },
+  // 23 · "Ton bip-bip est resté sur le bureau."
+  { id: "23d", f0: 8874, f1: 8929, place: "B", cam: move(8874, 8929, [[5.25, 1.05, 1.45], [4.95, 0.8, 0.57], 32], [[5.22, 1.03, 1.4], [4.95, 0.8, 0.57], 30]),
+    actors: () => [], props: (F) => [bipDesk(F)], world: () => ({ evening: 1, windows: [0, 1] }) },
+  // 23 · "Dehors, il fait moins dix-huit."
+  { id: "23e", f0: 8929, f1: 8977, place: "B", cam: move(8929, 8977, [[6.2, 1.7, 5.8], [5.2, 1.1, 0.5], 48], [[6.0, 1.7, 5.5], [5.2, 1.1, 0.5], 47]),
+    actors: (F) => [hugoInBed(F, F_SLEEP)], props: (F) => [DUVET, bipDesk(F)], world: () => ({ evening: 1, windows: [0, 1], stamp: { t: "−18 °C", sub: "DEHORS", f0: 8932 } }) },
+  // 24 · "Au matin, tu te lèves... et quelque chose cloche."
+  { id: "24a", f0: 8977, f1: 9047, place: "B", cam: move(8977, 9047, [[5.6, 1.6, 5.4], [5.6, 1.15, 1.5], 44], [[5.6, 1.6, 5.0], [5.6, 1.2, 1.5], 42]),
+    actors: (F) => [hugoDazed([5.6, 1.6], F, { look: [5.6, 5.4] })], world: () => ({ windows: [0, 1] }) },
+  // 24 · "Tu ne trouves plus tes mots."
+  { id: "24b", f0: 9047, f1: 9096, place: "B", cam: move(9047, 9096, [[5.6, 1.5, 2.95], [5.6, 1.43, 1.6], 34], [[5.6, 1.5, 2.85], [5.6, 1.44, 1.6], 33]),
+    actors: (F) => [hugoDazed([5.6, 1.6], F, { look: [5.6, 5], words: wordsIn(9047, 9096) })], world: () => ({ windows: [0, 1] }) },
+  // 24 · "Tu ranges tes chaussettes dans le frigo."
+  { id: "24c", f0: 9096, f1: 9147, place: "B", cam: move(9096, 9147, [[-3.9, 1.5, 3.4], [-5.2, 1.05, 0.9], 44], [[-4.0, 1.5, 3.2], [-5.2, 1.05, 0.9], 43]),
+    actors: (F) => [hugoDazed(HUGO_FR, F, { look: [FRIDGE.x, FRIDGE.z], handRAt: handW([FRIDGE.x + 0.12, 1.0, FRIDGE.z + 0.42], 0) })],
+    props: () => [{ kind: "box", at: [FRIDGE.x + 0.12, 1.0, FRIDGE.z + 0.45], size: [0.16, 0.06, 0.1], color: "#e05050" }, { kind: "box", at: [FRIDGE.x + 0.12, 0.94, FRIDGE.z + 0.46], size: [0.16, 0.06, 0.1], color: "#f0d060" }] },
+  // 24 · "Tu essaies de mettre ton tee-shirt à l'envers, deux fois."
+  { id: "24d", f0: 9147, f1: 9234, place: "B", cam: move(9147, 9234, [[-3.6, 1.5, 4.2], [-5.0, 1.2, 1.7], 44], [[-3.7, 1.5, 4.0], [-5.0, 1.2, 1.7], 43]),
+    actors: (F) => { const u = shirtUp(F); return [hugoDazed(HUGO_K, F, { look: [-3.6, 4.2], face: u > 0.5 ? F_O : F_DAZED, handR: [mix(0.5, 0.25, u), mix(0.05, 1.95, u) + 0.06 * Math.sin(F * 1.3), mix(0.12, 0.2, u)], handL: [mix(-0.5, -0.25, u), mix(0.05, 1.95, u) + 0.06 * Math.sin(F * 1.3 + 1), mix(0.12, 0.2, u)] })]; } },
+  // 24 · "Ta mère te parle... et sa voix semble venir de très loin." (the image blurs)
+  { id: "24e", f0: 9234, f1: 9334, place: "B", cam: move(9234, 9334, [[-3.8, 1.5, 4.4], [-5.6, 1.25, 1.9], 42], [[-4.0, 1.5, 4.0], [-5.6, 1.25, 1.9], 40]),
+    actors: (F) => [hugoDazed(HUGO_K, F, { look: MOM_K }), standA(MOTHER, MOM_K, F, { look: HUGO_K, face: F_SAD, words: [{ t: "a", f0: 9238, f1: 9330 } as Word], handR: [0.45, 0.95, 0.4] }, 0)], world: (F) => ({ blur: 7 * ramp(F, 9250, 9300) }) },
+  // 25 · "Elle te prend la température."
+  { id: "25a", f0: 9334, f1: 9393, place: "B", cam: move(9334, 9393, [[-0.2, 1.4, 3.6], [-0.6, 1.0, 1.0], 40], [[-0.25, 1.38, 3.4], [-0.6, 1.0, 1.0], 39]),
+    actors: (F) => [hugoSofa(F), momThermo(F)], props: (F) => [thermoProp(F), ...plaids().slice(0, 1)] },
+  // 25 · "Trente-quatre degrés." + the card: hypothermia (Explain3)
+  { id: "25b", f0: 9393, f1: 9802, place: "B", cam: move(9393, 9802, [[-0.5, 1.45, 3.3], [-0.7, 1.1, 1.0], 38], [[-0.5, 1.45, 3.0], [-0.7, 1.15, 1.0], 36]),
+    actors: (F) => [hugoSofa(F), momThermo(F)], props: (F) => [thermoProp(F), ...plaids().slice(0, 1)], world: () => ({ stamp: { t: "34 °C", sub: "", f0: 9393, f1: 9428, color: "#ff5a4a" }, card: "explain3" }) },
+  // 26 · "Dans la voiture, en route vers l'hôpital, ta mère pleure en silence."
+  { id: "26a", f0: 9802, f1: 9860, place: "A", cam: followCar(-3.5, 2.6, 7.5, 0.5, 0.6, 0, 46), actors: (F) => carCast(F), props: (F) => [car(F)], world: () => ({ night: 1, snow: { amount: 0.6 } }) },
+  { id: "26b", f0: 9860, f1: 9919, place: "A", cam: followCar(0.9, 1.35, -1.9, 0.1, 1.25, -0.38, 36), actors: (F) => carCast(F), props: (F) => [car(F)], world: () => ({ night: 0.8, snow: { amount: 0.6 } }) },
+  // 26 · "Tu ne comprends pas pourquoi. Tu ne sens rien..."
+  { id: "26c", f0: 9919, f1: 9995, place: "A", cam: followCar(0.9, 1.35, 1.95, 0.1, 1.25, 0.38, 36), actors: (F) => carCast(F), props: (F) => [car(F)], world: () => ({ night: 0.8, snow: { amount: 0.6 } }) },
+  // 26 · "et c'est justement ça, le problème."
+  { id: "26d", f0: 9995, f1: 10047, place: "A", cam: (F) => ({ pos: [carX(9995) + 2, 3.4, 9.5], target: [carX(F), 0.8, CAR_Z], fov: 40, roll: 0 }), actors: (F) => carCast(F), props: (F) => [car(F)], world: () => ({ night: 1, snow: { amount: 0.8 } }) },
+  // 27 · "Après cette nuit-là, tout change." Hugo wrapped up in the street
+  { id: "27a", f0: 10047, f1: 10098, place: "A", cam: move(10047, 10098, [[0.9, 1.5, 4.2], [0.6, 1.25, 1.1], 40], [[0.8, 1.5, 3.7], [0.6, 1.3, 1.1], 38]),
+    actors: (F) => [standA(HUGO_COAT, HS, F, { look: [0.8, 4], face: F_FLAT })], world: () => ({ snow: { amount: 0.5 } }) },
+  // 27 · "Plus de plongeon." the swimming hole, empty
+  { id: "27b", f0: 10098, f1: 10129, place: "A", cam: move(10098, 10129, [[4.6, 1.5, 19.5], [7, -0.4, 27], 50], [[4.9, 1.45, 20.0], [7, -0.4, 27], 50]), actors: () => [], world: () => ({ snow: { amount: 0.5 } }) },
+  // 27 · "Plus de tee-shirt."
+  { id: "27c", f0: 10129, f1: 10162, place: "A", cam: move(10129, 10162, [[1.6, 1.3, 3.9], [0.6, 1.0, 1.1], 42], [[1.5, 1.3, 3.7], [0.6, 1.0, 1.1], 42]),
+    actors: (F) => [standA(HUGO_COAT, HS, F, { look: [1.6, 4], face: F_FLAT, handR: [0.3, 0.6, 0.35], handL: [-0.3, 0.6, 0.35] })], world: () => ({ snow: { amount: 0.6 } }) },
+  // 27 · "Plus de bataille de neige en pyjama." the empty garden
+  { id: "27d", f0: 10162, f1: 10217, place: "A", cam: move(10162, 10217, [[2.5, 1.2, -2.4], [0.6, 0.7, -4.8], 46], [[2.2, 1.2, -2.6], [0.4, 0.7, -4.8], 46]), actors: () => [], world: () => ({ snow: { amount: 0.6 } }) },
+  // 27 · "Malik ne rit plus quand tu sors en short."
+  { id: "27e", f0: 10217, f1: 10296, place: "A", cam: move(10217, 10296, [[12.4, 1.45, -0.5], [13.9, 1.1, 3.2], 44], [[12.6, 1.45, -0.3], [13.9, 1.1, 3.2], 43]),
+    actors: (F) => [standA(MALIK, BUS2.malik, F, { look: [12.5, -0.5], face: F_FLAT }), standA(HUGO_COAT, BUS2.hugo, F, { look: BUS2.malik, face: F_FLAT })], world: () => ({ snow: { amount: 0.6 } }) },
+  // 27 · "Il vérifie tes oreilles, en douce, sans rien dire."
+  { id: "27f", f0: 10296, f1: 10387, place: "A", cam: move(10296, 10387, [[13.5, 1.45, 1.4], [13.9, 1.35, 3.2], 38], [[13.55, 1.45, 1.5], [13.9, 1.35, 3.2], 37]),
+    actors: (F) => [malikChecks(F), standA(HUGO_COAT, BUS2.hugo, F, { look: [13.0, -1.0], face: F_FLAT })], props: (F) => [bip(standA(HUGO_COAT, BUS2.hugo, F, { look: [13.0, -1.0] }), F)], world: () => ({ snow: { amount: 0.6 } }) },
+  // 28 · "Et un soir, à travers la porte du salon, tu entends Léa demander à Mamie Jeanne…"
+  { id: "28a", f0: 10387, f1: 10480, place: "B", cam: move(10387, 10480, [[-7.4, 1.5, 4.5], [-4.2, 1.15, 1.8], 46], [[-7.2, 1.5, 4.3], [-4.2, 1.15, 1.8], 45]),
+    actors: (F) => [standA(HUGO, HUGO_DOOR, F, { look: [ARM.x, ARM.z], face: F_SAD }, 0), mamieChair(F, { knit: true, face: F_FLAT }), leaAsks(F)], props: (F) => knitting(mamieChair(F, { knit: true })), world: () => ({ evening: 1 }) },
+  // 28 · "Mamie... Hugo, il peut mourir sans s'en rendre compte ?" Il y a un long silence...
+  { id: "28b", f0: 10480, f1: 10656, place: "B", cam: move(10480, 10656, [[-1.5, 1.3, 5.0], [-3.0, 0.9, 2.3], 42], [[-1.7, 1.3, 4.7], [-3.0, 0.9, 2.3], 41]),
+    actors: (F) => [mamieChair(F, { knit: true, face: F_FLAT }), leaAsks(F)], props: (F) => knitting(mamieChair(F, { knit: true })), world: () => ({ evening: 1 }) },
+  // 28 · "Mamie ne répond pas. Elle continue de tricoter."
+  { id: "28c", f0: 10656, f1: 10738, place: "B", cam: move(10656, 10738, [[-2.55, 1.35, 3.6], [-3.3, 1.0, 2.2], 38], [[-2.6, 1.33, 3.45], [-3.3, 1.0, 2.2], 37]),
+    actors: (F) => [mamieChair(F, { knit: true, face: F_SAD })], props: (F) => knitting(mamieChair(F, { knit: true })), world: () => ({ evening: 1 }) },
+];
+
+export const SHOTS: Shot[] = [...SHOTS1, ...SHOTS2, ...SHOTS3];
 
 export const shotAt = (F: number) => SHOTS.find((s) => F >= s.f0 && F < s.f1) ?? SHOTS[SHOTS.length - 1];
 /** the end of what is animated so far (the rest of the voice is not cut yet) */

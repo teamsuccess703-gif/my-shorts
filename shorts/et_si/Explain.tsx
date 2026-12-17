@@ -192,3 +192,116 @@ export const Label: React.FC<{ on: boolean }> = ({ on }) => {
 export const Alarm: React.FC<{ k: number }> = ({ k }) => k <= 0 ? null : (
   <AbsoluteFill style={{ pointerEvents: "none", background: `radial-gradient(ellipse 70% 65% at 50% 50%, rgba(0,0,0,0) 55%, rgba(220,30,30,${0.55 * k}) 100%)` }} />
 );
+
+/** a paper card frame shown between f0 and f1 */
+const Card: React.FC<{ F: number; f0: number; f1: number; children: React.ReactNode }> = ({ F, f0, f1, children }) => {
+  const show = ease(ramp(F, f0, f0 + 12)) * (1 - ease(ramp(F, f1 - 12, f1)));
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none", opacity: show }}>
+      <AbsoluteFill style={{ background: "rgba(10,18,44,0.42)" }} />
+      <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+        <rect x={150} y={95} width={1620} height={890} rx={36} fill={PAPER} stroke={INK} strokeWidth={10} transform="rotate(0.5 960 540)" />
+        {children}
+      </svg>
+    </AbsoluteFill>
+  );
+};
+const Bell: React.FC<{ x: number; y: number; s: number; F: number; ring: boolean; off?: boolean }> = ({ x, y, s, F, ring, off }) => {
+  const a = ring ? 14 * Math.sin(F * 1.4) : 0;
+  return (<g transform={`translate(${x} ${y}) scale(${s})`}>
+    <g transform={`rotate(${a} 0 -110)`}>
+      <path d="M-90,40 C-90,-60 -60,-110 0,-110 C60,-110 90,-60 90,40 L115,70 L-115,70 Z" fill={off ? GREY : GOLD} stroke={INK} strokeWidth={8} strokeLinejoin="round" />
+      <circle cx={0} cy={90} r={22} fill={off ? GREY : GOLD} stroke={INK} strokeWidth={7} /><circle cx={0} cy={-120} r={14} fill={INK} />
+    </g>
+    {ring && [-1, 1].map((k) => <g key={k} stroke={RED} strokeWidth={9} strokeLinecap="round" fill="none"><path d={`M${k * 140},-60 Q${k * 170},-10 ${k * 140},40`} /><path d={`M${k * 175},-80 Q${k * 215},-10 ${k * 175},60`} /></g>)}
+    {off && <g stroke={RED} strokeWidth={22} strokeLinecap="round"><line x1={-130} y1={-130} x2={130} y2={110} /></g>}
+  </g>);
+};
+
+/** scene 20: the skin freezes under 0 °C; pain is an alarm that sends you home; you have none */
+export const Explain2: React.FC = () => {
+  const F = useCurrentFrame(); if (F < 7438 || F >= 7733) return null;
+  const vis = (a: number, b: number) => ramp(F, a, a + 6) * (1 - ramp(F, b - 6, b));
+  const fz = ramp(F, 7470, 7525), deg = Math.round(4 - 6 * fz);
+  return (
+    <Card F={F} f0={7438} f1={7733}>
+      {vis(7438, 7609) > 0 && <g opacity={vis(7438, 7609)}>
+        <Pop F={F} a={7440} x={760} y={210} size={60}>LA PEAU GÈLE SOUS 0 °C</Pop>
+        <path d="M230,430 C430,400 600,450 800,420 C1000,392 1150,440 1300,420 L1300,520 L230,520 Z" fill={SKIN} stroke={INK} strokeWidth={8} />
+        <rect x={230} y={520} width={1070} height={220} fill={SKIN2} stroke={INK} strokeWidth={8} />
+        {Array.from({ length: 9 }, (_, i) => { const k = ramp(F, 7480 + i * 5, 7490 + i * 5); if (k <= 0) return null; const x = 300 + i * 120, y = 450 + (i % 2) * 30;
+          return <g key={i} transform={`translate(${x} ${y}) scale(${k})`} stroke="#6fc4ff" strokeWidth={8} strokeLinecap="round">{[0, 60, 120].map((r) => <line key={r} x1={-34} y1={0} x2={34} y2={0} transform={`rotate(${r})`} />)}</g>; })}
+        <Thermo x={1520} y0={250} y1={720} level={0.45 - 0.25 * fz} deg={`${deg}°`} cold={fz > 0.5} />
+        {F >= 7537 && <g transform={`translate(760 860) scale(${pop(F, 7537)})`}>
+          <rect x={-330} y={-60} width={660} height={110} rx={30} fill="#ffffff" stroke={INK} strokeWidth={7} />
+          <text x={0} y={18} textAnchor="middle" fontSize={50} fill={RED} style={T}>LES AUTRES : « AÏE ! »</text></g>}
+      </g>}
+      {vis(7609, 7733) > 0 && <g opacity={vis(7609, 7733)}>
+        <Pop F={F} a={7611} x={960} y={200} size={60}>LA DOULEUR = UNE ALARME</Pop>
+        <Bell x={620} y={560} s={1.3} F={F} ring={F < 7694} />
+        {F >= 7655 && F < 7694 && <g transform={`translate(1000 420) scale(${pop(F, 7655)})`}>
+          <path d="M-170,-70 L170,-70 Q200,-70 200,-40 L200,40 Q200,70 170,70 L-60,70 L-110,120 L-100,70 L-170,70 Q-200,70 -200,40 L-200,-40 Q-200,-70 -170,-70 Z" fill="#ffffff" stroke={INK} strokeWidth={7} />
+          <text x={0} y={20} textAnchor="middle" fontSize={56} fill={RED} style={T}>RENTRE !</text></g>}
+        {F >= 7694 && <><Pop F={F} a={7694} x={1300} y={420} size={72}>TOI :</Pop><Bell x={1300} y={640} s={1.0} F={F} ring={false} off /></>}
+      </g>}
+    </Card>
+  );
+};
+
+/** scene 25: under 35 °C it is hypothermia; the brain slows down; confused, clumsy, absurd; some undress, sure they are too hot */
+export const Explain3: React.FC = () => {
+  const F = useCurrentFrame(); if (F < 9431 || F >= 9802) return null;
+  const vis = (a: number, b: number) => ramp(F, a, a + 6) * (1 - ramp(F, b - 6, b));
+  const Y = (deg: number) => 760 - (deg - 30) * 70;
+  return (
+    <Card F={F} f0={9431} f1={9802}>
+      {vis(9431, 9547) > 0 && <g opacity={vis(9431, 9547)}>
+        <rect x={420} y={200} width={80} height={600} rx={40} fill="#ffffff" stroke={INK} strokeWidth={8} />
+        <rect x={442} y={Y(34)} width={36} height={800 - Y(34)} fill={RED} /><circle cx={460} cy={830} r={66} fill={RED} stroke={INK} strokeWidth={8} />
+        {[37, 35].map((d) => <g key={d}><line x1={500} x2={600} y1={Y(d)} y2={Y(d)} stroke={d === 35 ? RED : GREEN} strokeWidth={8} strokeDasharray={d === 35 ? "18 10" : undefined} />
+          <text x={620} y={Y(d) + 18} fontSize={52} fill={d === 35 ? RED : GREEN} style={T}>{d} °C {d === 37 ? "NORMAL" : ""}</text></g>)}
+        <Pop F={F} a={9440} x={830} y={Y(35) + 110} size={56} color={RED}>HYPOTHERMIE</Pop>
+        <Pop F={F} a={9395} x={300} y={Y(34) + 18} size={50} color={RED}>34°</Pop>
+        {F >= 9506 && <g transform={`translate(1370 520) scale(${pop(F, 9506)})`}>
+          <Brain x={0} y={-40} s={0.75} />
+          <g transform={`translate(${-40 + ((F - 9506) % 90) * 0.6} 150)`}><ellipse cx={0} cy={0} rx={70} ry={26} fill="#c9a26a" stroke={INK} strokeWidth={6} /><circle cx={20} cy={-36} r={40} fill="#e0b13c" stroke={INK} strokeWidth={6} /><path d="M20,-36 m-20,0 a20,20 0 1,0 20,-20" fill="none" stroke={INK} strokeWidth={5} /></g>
+          <text x={0} y={270} textAnchor="middle" fontSize={50} fill={INK} style={T}>LE CERVEAU RALENTIT</text></g>}
+      </g>}
+      {vis(9547, 9657) > 0 && <g opacity={vis(9547, 9657)}>
+        <Pop F={F} a={9560} x={520} y={560} size={84} color={BLUE} rot={-6}>CONFUS</Pop>
+        <Pop F={F} a={9585} x={960} y={420} size={84} color={GOLD} rot={4}>MALADROIT</Pop>
+        <Pop F={F} a={9615} x={1400} y={620} size={84} color={RED} rot={-3}>ABSURDE</Pop>
+        <Pop F={F} a={9600} x={960} y={800} size={120}>?!</Pop>
+      </g>}
+      {vis(9657, 9802) > 0 && <g opacity={vis(9657, 9802)}>
+        {(() => { const k = ramp(F, 9690, 9740); return <g transform={`translate(${760 + 260 * k} ${560 - 220 * k}) rotate(${-40 * k})`}>
+          <path d="M-150,-120 L-60,-150 C-40,-110 40,-110 60,-150 L150,-120 L200,-20 L130,10 L120,-30 L120,150 L-120,150 L-120,-30 L-130,10 L-200,-20 Z" fill="#f28a2a" stroke={INK} strokeWidth={9} strokeLinejoin="round" /></g>; })()}
+        <Pop F={F} a={9660} x={960} y={210} size={56}>ILS RETIRENT LEURS VÊTEMENTS</Pop>
+        <Pop F={F} a={9745} x={960} y={880} size={60} color={RED}>« J'AI TROP CHAUD ! »</Pop>
+      </g>}
+    </Card>
+  );
+};
+
+/** BIP-BIP ! when the bip-bip rings */
+const BEEP_AT = [7880, 8050, 8160, 8319, 8353, 8620];
+export const Beep: React.FC<{ on: boolean }> = ({ on }) => {
+  const F = useCurrentFrame(); if (!on) return null; const b = BEEP_AT.find((x) => F >= x && F < x + 22); if (b === undefined) return null;
+  const k = pop(F, b) * (1 - ramp(F, b + 16, b + 22)), j = 6 * Math.sin(F * 3);
+  return (<AbsoluteFill style={{ pointerEvents: "none" }}><div style={{ position: "absolute", right: 150, top: 120, transform: `scale(${k}) rotate(${-8 + j * 0.3}deg) translate(${j}px,0)`,
+    ...T, fontSize: 120, color: "#ff3a2a", WebkitTextStroke: "12px #10121e", paintOrder: "stroke" }}>BIP-BIP !</div></AbsoluteFill>);
+};
+/** a big stamped figure (−25 °C ressenti, −18 °C dehors, 34 °C) */
+export const Stamp: React.FC<{ s?: { t: string; sub?: string; f0: number; f1?: number; color?: string } }> = ({ s }) => {
+  const F = useCurrentFrame(); if (!s || F < s.f0) return null; const f1 = s.f1 ?? s.f0 + 45; if (F >= f1) return null;
+  const k = pop(F, s.f0) * (1 - ramp(F, f1 - 6, f1));
+  return (<AbsoluteFill style={{ pointerEvents: "none", justifyContent: "center", alignItems: "center" }}>
+    <div style={{ transform: `scale(${k}) rotate(-5deg)`, textAlign: "center", ...T }}>
+      <div style={{ fontSize: 200, color: s.color ?? "#9fe0ff", WebkitTextStroke: "16px #10213f", paintOrder: "stroke", lineHeight: 1 }}>{s.t}</div>
+      {s.sub && <div style={{ fontSize: 70, color: "#ffffff", WebkitTextStroke: "10px #10213f", paintOrder: "stroke" }}>{s.sub}</div>}
+    </div></AbsoluteFill>);
+};
+/** night over the village (the car scene) */
+export const Night: React.FC<{ k: number }> = ({ k }) => k <= 0 ? null : (
+  <AbsoluteFill style={{ pointerEvents: "none", background: `rgba(6,10,36,${0.5 * k})`, mixBlendMode: "multiply" }} />
+);

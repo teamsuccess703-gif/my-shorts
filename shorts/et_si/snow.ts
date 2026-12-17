@@ -4,7 +4,7 @@ import * as THREE from "three";
 
 const rnd = (i: number) => { const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
 /** a round soft dot (so flakes near the lens are discs, not squares) */
-const dot = () => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d")!;
+export const dot = () => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d")!;
   const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.55, "rgba(255,255,255,0.85)"); gr.addColorStop(1, "rgba(255,255,255,0)");
   g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); };
 

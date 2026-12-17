@@ -1,6 +1,7 @@
 // Et si · SET C: the ski slope above the village. A 2-seat chairlift (stations, pylons, cable, chairs that move), a refuge chalet at the top,
 // pines, piste poles, far mountains, and blown snow in the wind.
 //   const S = mountSki(scene, gl);  every frame: S.update(F, cam).  chairAt(line, s) = where a chair is (for the acting).
+import { dot } from "./snow";
 import * as THREE from "three";
 import { Builder } from "../../kit/builder";
 import { paintedWood, flatPaint } from "../../kit/painted_wood";
@@ -123,7 +124,7 @@ export const mountSki = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   const N = 2600, box = 40, sp = new Float32Array(N * 3), base = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) { base[i * 3] = rnd(i) * box; base[i * 3 + 1] = rnd(i + 5000) * box * 0.6; base[i * 3 + 2] = rnd(i + 9000) * box; }
   const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute("position", new THREE.BufferAttribute(sp, 3));
-  const flakes = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: "#ffffff", size: 0.07, transparent: true, opacity: 0.85, depthWrite: false }));
+  const flakes = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: "#ffffff", size: 0.08, map: dot(), transparent: true, opacity: 0.9, depthWrite: false, alphaTest: 0.02 }));
   flakes.frustumCulled = false; flakes.userData.noInk = true; root.add(flakes);
 
   inkOutline(root, { width: 0.03, min: 1.5, max: 5 });

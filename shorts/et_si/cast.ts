@@ -75,3 +75,14 @@ export const VILLAGER_B = extra("villB", 67, "#2c3e66", "#f2efe6", "#e0b13c", "#
 export const VILLAGER_C = extra("villC", 71, "#5a7a4a", "#c95f8a", "#f2efe6", SKIN, 0.95);
 export const KID_A = extra("kidA", 73, "#e0b13c", "#3f6fb8", "#2c3e66", SKIN, 0.82);
 export const KID_B = extra("kidB", 79, "#3f9bb8", "#e86a1e", "#f2efe6", "#b97a52", 0.8);
+// ---------- block 3: the doctor, Hugo wrapped up after the night of February ----------
+/** the doctor: white coat open over blue scrubs, glasses */
+export const DOCTOR: CastMember = { id: "doctor",
+  style: { ...MOTHER.style, seed: 87, size: 1.08, width: 1.05, skin: "#d9a07a", ponytail: undefined, mark: { t: "glasses" },
+    clothes: [{ t: "plain", color: "#F3F5F7" }, { t: "open", s0: 0.0, s1: 1.28, a0: 0.2, a1: 0.26, inner: "#79B4C6" }, { t: "buttons", ang: 0.35, s0: 0.35, s1: 1.0, n: 3, r: 0.035, color: "#C9CFD6" }],
+    hat: null, hair: { color: "#4A3A2C", theta: 1.1, vol: 0.03 } },
+  face: { eyes: "moon", lid: 0.45, mouth: "line", brows: { ang: 0.12, height: 0.02 }, eyesY: 0.03 } };
+/** Hugo after the night of February: a closed blue coat and a beanie */
+export const HUGO_COAT: CastMember = { ...HUGO, id: "hugoC", style: { ...HUGO.style, width: 1.18,
+  clothes: [{ t: "plain", color: "#2F5FA8" }, { t: "band", s0: 1.1, s1: 1.26, color: "#E8E4DA" }, { t: "buttons", ang: 0, s0: 0.3, s1: 1.0, n: 4, r: 0.035, color: "#1D2F55" }],
+  hat: { t: "beanie", color: "#2F5FA8", cuff: "#E8E4DA", pom: "#E8E4DA" } } };
