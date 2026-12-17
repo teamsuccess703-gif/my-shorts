@@ -175,7 +175,6 @@ export const Label: React.FC<{ on: boolean }> = ({ on }) => {
     <AbsoluteFill style={{ pointerEvents: "none", opacity: k }}>
       <AbsoluteFill style={{ background: "rgba(40,8,8,0.45)" }} />
       <svg width={1920} height={1080} viewBox="0 0 1920 1080">
-        <g>{Array.from({ length: 12 }, (_, i) => <path key={i} d={`M${120 + i * 150},1080 L${190 + i * 150},880 L${260 + i * 150},1080`} fill="#c42b2b" stroke="#8e1c1c" strokeWidth={8} />)}</g>
         <g transform={`rotate(${swing - 4} 960 260)`}>
           <path d="M960,120 C900,180 1020,200 960,300" fill="none" stroke="#e9dcc0" strokeWidth={8} />
           <path d="M520,330 L1340,330 L1440,560 L1340,790 L520,790 Z" fill="#f1e2bd" stroke={INK} strokeWidth={10} strokeLinejoin="round" />

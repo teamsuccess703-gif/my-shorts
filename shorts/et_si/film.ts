@@ -390,7 +390,7 @@ const CROWD: { m: CastMember; at: [number, number] }[] = [{ m: KID_A, at: [4.3, 
 const crowd = (F: number) => CROWD.map((c, i) => standA(c.m, c.at, F, { look: [7.6, 28], face: F_LAUGH(F + i * 5), ...clap(F, i), blinkOff: i * 13 }));
 const MALIK_FILM: [number, number] = [8.4, 18.7];
 const malikFilm = (F: number, words?: Word[]) => standA(MALIK, MALIK_FILM, F, { look: [7.8, 28], face: F_GRIN, words, handR: [0.1, 1.05, 0.5], handL: [-0.1, 1.05, 0.5] });
-const phoneIn = (a: Actor): Prop[] => { const r = handOf(a, "R"), l = handOf(a, "L"); return [{ kind: "box", at: [(r[0] + l[0]) / 2, (r[1] + l[1]) / 2 + 0.07, (r[2] + l[2]) / 2], size: [0.09, 0.16, 0.014], color: "#15161c", rot: a.pose.turn }]; };
+const phoneIn = (a: Actor): Prop[] => { const r = handOf(a, "R"), l = handOf(a, "L"); return [{ kind: "box", at: [(r[0] + l[0]) / 2, (r[1] + l[1]) / 2 + 0.07, (r[2] + l[2]) / 2], size: [0.11, 0.2, 0.016], color: "#15161c", rot: a.pose.turn }]; };
 
 // 15 · Mamie Jeanne, the red scarf, the wardrobe
 function mamieChair(F: number, o: { face?: Face; knit?: boolean; headTurn?: number } = {}): Actor {
@@ -401,7 +401,7 @@ function mamieChair(F: number, o: { face?: Face; knit?: boolean; headTurn?: numb
 }
 const knitting = (a: Actor): Prop[] => { const r = handOf(a, "R"), l = handOf(a, "L");
   return [{ kind: "box", at: [(r[0] + l[0]) / 2, (r[1] + l[1]) / 2 - 0.07, (r[2] + l[2]) / 2], size: [0.24, 0.14, 0.03], color: "#c42b2b", rot: a.pose.turn }]; };
-const HUGO_GIFT: [number, number] = [-2.3, 2.95];
+const HUGO_GIFT: [number, number] = [-2.2, 2.3];
 const hugoScarf = (F: number, face: Face = F_GRIN) => standA(HUGO, HUGO_GIFT, F, { look: [ARM.x, ARM.z], face, handR: [0.35, 1.45, 0.35], turnOff: 0.5 }, 0);
 function scarf(a: Actor, F: number): Prop[] {
   const h = handOf(a, "R"), L = mix(0.7, 2.0, ramp(F, 3946, 3968)), v = Math.min(L, h[1] - 0.02), fl = L - v;
@@ -421,8 +421,8 @@ const hugoShiver = (F: number, k: number, face: Face) => standA(HUGO, HS, F, { l
   handR: [0.5 + shake(F, k), 0.1 + shake(F + 1, k), 0.15], handL: [-0.5 + shake(F + 2, k), 0.1 + shake(F + 4, k), 0.15] });
 
 // 17-18 · the igloo behind the school, the white ears
-const IG: [number, number] = [-25, -20.5], IG_Y = groundAt(IG[0], IG[1]) - 0.05;
-const HUGO_IG: [number, number] = [-23.6, -19.7], MALIK_IG: [number, number] = [-26.1, -19.75];
+const IG: [number, number] = [-25, -23], IG_Y = groundAt(IG[0], IG[1]) - 0.05;
+const HUGO_IG: [number, number] = [-23.4, -23.9], MALIK_IG: [number, number] = [-26.5, -22.4];
 const igloo = (): Prop => ({ kind: "igloo", at: [IG[0], IG_Y, IG[1]], s: 1.15 });
 const hugoBuild = (F: number, o: StandOpts = {}) => standA(HUGO, HUGO_IG, F, { look: IG, face: F_GRIN, handR: [0.3, 0.55 + 0.08 * Math.sin(F * 0.6), 0.6], handL: [-0.3, 0.5 + 0.08 * Math.sin(F * 0.6 + 2), 0.6], ...o });
 const W_EARS = wordsIn(6924, 6995);
@@ -459,10 +459,10 @@ const SHOTS2: Shot[] = [
   { id: "13c", f0: 3222, f1: 3300, place: "A", cam: move(3222, 3300, [[3.2, 1.4, 22.4], [7, 0.0, 26.3], 46], [[3.4, 1.3, 22.8], [7, -0.2, 26.5], 44]),
     actors: (F) => adultsPlunge(F), props: (F) => splashes(F), world: () => ({ snow: { amount: 0.3 } }) },
   // 13 · "et ils ressortent en courant vers les serviettes."
-  { id: "13d", f0: 3300, f1: 3388, place: "A", cam: move(3300, 3388, [[0.2, 1.4, 20.2], [4.2, 0.6, 17.6], 46], [[0.4, 1.4, 20.0], [3.6, 0.5, 17.0], 46]),
+  { id: "13d", f0: 3300, f1: 3388, place: "A", cam: move(3300, 3388, [[0.6, 1.6, 13.4], [4.2, 0.4, 17.6], 48], [[0.8, 1.6, 13.6], [3.8, 0.4, 17.2], 48]),
     actors: (F) => adultsOut(F), props: () => towels(), world: () => ({ snow: { amount: 0.3 } }) },
   // 13 · "Toi, tu nages tranquillement jusqu'à la bouée..."
-  { id: "13e", f0: 3388, f1: 3467, place: "A", cam: move(3388, 3467, [[4.4, 0.9, 24.4], [6.8, -0.35, 27.0], 42], [[4.9, 0.85, 24.6], [7.4, -0.35, 27.6], 40]),
+  { id: "13e", f0: 3388, f1: 3467, place: "A", cam: move(3388, 3467, [[9.6, 0.85, 27.6], [6.8, -0.35, 26.6], 42], [[9.5, 0.8, 27.9], [7.3, -0.35, 27.4], 40]),
     actors: (F) => [hugoSwim(F)], world: () => ({ snow: { amount: 0.3 } }) },
   // 13 · "et tu fais même la planche."
   { id: "13f", f0: 3467, f1: 3509, place: "A", cam: move(3467, 3509, [[6.1, 0.35, 26.2], [7.6, -0.3, 28.05], 38], [[6.2, 0.3, 26.35], [7.6, -0.3, 28.05], 36]),
@@ -477,13 +477,13 @@ const SHOTS2: Shot[] = [
   { id: "15a", f0: 3671, f1: 3769, place: "B", cam: move(3671, 3769, [[-1.7, 1.4, 4.6], [-3.4, 0.95, 2.0], 42], [[-1.95, 1.35, 4.2], [-3.4, 0.95, 2.0], 40]),
     actors: (F) => [mamieChair(F, { knit: true, face: F_FLAT })], props: (F) => knitting(mamieChair(F, { knit: true })) },
   // 15 · "Elle tricote depuis soixante ans, et elle ne fait confiance qu'à la laine."
-  { id: "15b", f0: 3769, f1: 3868, place: "B", cam: move(3769, 3868, [[-2.55, 1.15, 3.25], [-3.3, 0.85, 2.25], 36], [[-2.65, 1.12, 3.1], [-3.3, 0.85, 2.25], 34]),
+  { id: "15b", f0: 3769, f1: 3868, place: "B", cam: move(3769, 3868, [[-2.3, 1.35, 3.65], [-3.3, 0.95, 2.2], 40], [[-2.4, 1.32, 3.5], [-3.3, 0.95, 2.2], 38]),
     actors: (F) => [mamieChair(F, { knit: true })], props: (F) => knitting(mamieChair(F, { knit: true })) },
   // 15 · "Pour ton anniversaire, elle t'a offert une écharpe rouge. Deux mètres de long."
   { id: "15c", f0: 3868, f1: 3985, place: "B", cam: move(3868, 3985, [[-0.5, 1.45, 5.9], [-2.6, 1.0, 2.4], 46], [[-0.7, 1.45, 5.5], [-2.6, 1.0, 2.4], 44]),
     actors: (F) => [mamieChair(F, { headTurn: 0.5 }), hugoScarf(F, F >= 3946 ? F_O : F_GRIN)], props: (F) => scarf(hugoScarf(F), F) },
   // 15 · the label (2D card over this shot): 'Pour le jour où tu auras froid.'
-  { id: "15d", f0: 3985, f1: 4088, place: "B", cam: move(3985, 4088, [[-1.3, 1.5, 4.4], [-2.3, 1.3, 2.95], 38], [[-1.4, 1.5, 4.2], [-2.3, 1.3, 2.95], 36]),
+  { id: "15d", f0: 3985, f1: 4088, place: "B", cam: move(3985, 4088, [[-1.3, 1.5, 4.1], [-2.5, 1.2, 2.3], 40], [[-1.4, 1.5, 3.9], [-2.5, 1.2, 2.3], 38]),
     actors: (F) => [mamieChair(F, { headTurn: 0.5 }), hugoScarf(F)], props: (F) => scarf(hugoScarf(F), 4000), world: () => ({ card: "label" }) },
   // 15 · "Tu la remercies."
   { id: "15e", f0: 4088, f1: 4122, place: "B", cam: move(4088, 4122, [[-0.9, 1.4, 5.0], [-2.8, 1.0, 2.4], 42], [[-1.0, 1.4, 4.8], [-2.8, 1.0, 2.4], 41]),
@@ -507,33 +507,33 @@ const SHOTS2: Shot[] = [
   { id: "16d", f0: 6567, f1: 6626, place: "A", cam: move(6567, 6626, [[0.95, 1.5, 3.1], [0.6, 1.4, 1.1], 36], [[0.8, 1.5, 2.7], [0.6, 1.42, 1.1], 34]),
     actors: (F) => [hugoShiver(F, F < 6594 ? 0.06 : 0.035, F_GRIN)], world: (F) => ({ snow: { amount: 0.9 }, alarm: F < 6594 ? 0.5 + 0.5 * Math.sin(F * 0.5) : Math.max(0, 1 - (F - 6594) / 8) * 0.5 }) },
   // 17 · "Le premier avertissement arrive un mardi."
-  { id: "17a", f0: 6626, f1: 6691, place: "A", cam: move(6626, 6691, [[-16.2, 2.6, -19.4], [-25, 0.6, -20.5], 46], [[-16.8, 2.3, -19.6], [-25, 0.6, -20.5], 46]),
+  { id: "17a", f0: 6626, f1: 6691, place: "A", cam: move(6626, 6691, [[-20.3, 2.4, -18.7], [-24.8, 0.7, -23.2], 46], [[-20.6, 2.3, -18.9], [-24.8, 0.7, -23.2], 46]),
     actors: (F) => [hugoBuild(F), malikIgloo(6800)], props: () => [igloo()], world: () => ({ snow: { amount: 0.4 } }) },
   // 17 · "Avec Malik, tu construis un igloo derrière l'école."
-  { id: "17b", f0: 6691, f1: 6771, place: "A", cam: move(6691, 6771, [[-21.6, 1.45, -18.0], [-25, 0.8, -20.4], 44], [[-21.9, 1.4, -18.1], [-25, 0.8, -20.4], 43]),
+  { id: "17b", f0: 6691, f1: 6771, place: "A", cam: move(6691, 6771, [[-22.5, 1.5, -19.5], [-24.8, 0.9, -23.2], 44], [[-22.7, 1.5, -19.7], [-24.8, 0.9, -23.2], 43]),
     actors: (F) => [hugoBuild(F), malikIgloo(6800 + (F % 40))], props: () => [igloo()], world: () => ({ snow: { amount: 0.4 } }) },
   // 17 · "Deux heures. Sans gants, évidemment."
-  { id: "17c", f0: 6771, f1: 6828, place: "A", cam: move(6771, 6828, [[-22.9, 1.0, -18.6], [-23.95, 0.75, -19.75], 36], [[-23.0, 0.95, -18.75], [-23.95, 0.75, -19.75], 34]),
+  { id: "17c", f0: 6771, f1: 6828, place: "A", cam: move(6771, 6828, [[-22.5, 1.2, -22.3], [-23.8, 0.8, -23.6], 38], [[-22.6, 1.18, -22.4], [-23.8, 0.8, -23.6], 36]),
     actors: (F) => [hugoBuild(F)], props: () => [igloo()], world: () => ({ snow: { amount: 0.5 } }) },
   // 17 · "Malik pose un dernier bloc, puis il s'arrête net et te fixe."
-  { id: "17d", f0: 6828, f1: 6924, place: "A", cam: move(6828, 6924, [[-22.3, 1.5, -17.8], [-25.4, 1.05, -20.0], 44], [[-22.5, 1.5, -17.95], [-25.4, 1.05, -20.0], 42]),
+  { id: "17d", f0: 6828, f1: 6924, place: "A", cam: move(6828, 6924, [[-23.4, 1.55, -19.3], [-25.6, 1.05, -22.8], 44], [[-23.6, 1.55, -19.5], [-25.6, 1.05, -22.8], 42]),
     actors: (F) => [hugoBuild(F), malikIgloo(F)], props: (F) => [igloo(), ...lastBlockProp(F)], world: () => ({ snow: { amount: 0.5 } }) },
   // 18 · "Hugo... tes oreilles."
-  { id: "18a", f0: 6924, f1: 6967, place: "A", cam: move(6924, 6967, [[-24.3, 1.45, -18.5], [-26.1, 1.3, -19.75], 38], [[-24.45, 1.45, -18.6], [-26.1, 1.3, -19.75], 36]),
+  { id: "18a", f0: 6924, f1: 6967, place: "A", cam: move(6924, 6967, [[-24.8, 1.5, -21.9], [-26.5, 1.3, -22.4], 38], [[-24.95, 1.5, -21.95], [-26.5, 1.3, -22.4], 36]),
     actors: (F) => [malikIgloo(F, W_EARS), hugoBuild(F, { look: MALIK_IG, face: F_GRIN, skin: [PALE, 0.9] })], props: (F) => [igloo(), ...lastBlockProp(F)], world: () => ({ snow: { amount: 0.5 } }) },
   // 18 · "Elles sont blanches."
-  { id: "18b", f0: 6967, f1: 6993, place: "A", cam: move(6967, 6993, [[-24.85, 1.52, -18.95], [-23.6, 1.45, -19.7], 34], [[-24.75, 1.52, -19.0], [-23.6, 1.46, -19.7], 33]),
+  { id: "18b", f0: 6967, f1: 6993, place: "A", cam: move(6967, 6993, [[-23.3, 1.52, -22.55], [-23.4, 1.45, -23.9], 34], [[-23.3, 1.52, -22.65], [-23.4, 1.46, -23.9], 33]),
     actors: (F) => [hugoBuild(F, { look: MALIK_IG, face: F_O, skin: [PALE, 0.9] })], props: () => [igloo()], world: () => ({ snow: { amount: 0.5 } }) },
   // 18 · "Tu les touches. Rien. Pas de douleur, pas de picotement."
-  { id: "18c", f0: 6993, f1: 7083, place: "A", cam: move(6993, 7083, [[-25.1, 1.5, -18.8], [-23.6, 1.35, -19.7], 40], [[-24.95, 1.5, -18.9], [-23.6, 1.38, -19.7], 38]),
+  { id: "18c", f0: 6993, f1: 7083, place: "A", cam: move(6993, 7083, [[-23.2, 1.5, -22.15], [-23.4, 1.35, -23.9], 40], [[-23.22, 1.5, -22.3], [-23.4, 1.38, -23.9], 38]),
     actors: (F) => { const t = ramp(F, 6996, 7008); return [hugoBuild(F, { look: MALIK_IG, face: F >= 7017 ? F_FLAT : F_O, skin: [PALE, 0.9], handR: [mix(0.3, 0.55, t), mix(0.55, 1.85, t), mix(0.6, 0.1, t)], handL: [mix(-0.3, -0.55, t), mix(0.5, 1.85, t), mix(0.6, 0.1, t)] })]; },
     props: () => [igloo()], world: () => ({ snow: { amount: 0.5 } }) },
   // 18 · "Juste... rien."
-  { id: "18d", f0: 7083, f1: 7119, place: "A", cam: move(7083, 7119, [[-24.55, 1.55, -19.15], [-23.6, 1.5, -19.7], 30], [[-24.45, 1.55, -19.2], [-23.6, 1.5, -19.7], 29]),
+  { id: "18d", f0: 7083, f1: 7119, place: "A", cam: move(7083, 7119, [[-23.32, 1.55, -22.85], [-23.4, 1.5, -23.9], 30], [[-23.33, 1.55, -22.95], [-23.4, 1.5, -23.9], 29]),
     actors: (F) => [hugoBuild(F, { look: MALIK_IG, face: F_FLAT, skin: [PALE, 0.9], handR: [0.5, 0.1, 0.15], handL: [-0.5, 0.1, 0.15] })], props: () => [igloo()], world: () => ({ snow: { amount: 0.5 } }) },
   // 18 · "Malik court chercher la prof."
-  { id: "18e", f0: 7119, f1: 7165, place: "A", cam: move(7119, 7165, [[-28.0, 1.9, -24.0], [-22, 1.0, -18], 46], [[-27.7, 1.9, -23.7], [-21, 1.0, -17], 46]),
-    actors: (F) => [hugoBuild(F, { look: [-17.5, -15.5], face: F_FLAT, skin: [PALE, 0.9], handR: [0.5, 0.1, 0.15], handL: [-0.5, 0.1, 0.15] }), walkA(MALIK, MALIK_IG, [-17.3, -15.6], 7121, F, { face: F_O, speed: 2.1 })],
+  { id: "18e", f0: 7119, f1: 7165, place: "A", cam: move(7119, 7165, [[-28.6, 1.9, -26.6], [-21.5, 1.0, -20.5], 46], [[-28.3, 1.9, -26.3], [-21, 1.0, -20.3], 46]),
+    actors: (F) => [hugoBuild(F, { look: [-16.5, -19.5], face: F_FLAT, skin: [PALE, 0.9], handR: [0.5, 0.1, 0.15], handL: [-0.5, 0.1, 0.15] }), walkA(MALIK, MALIK_IG, [-16.5, -19.5], 7121, F, { face: F_O, speed: 2.1 })],
     props: () => [igloo()], world: () => ({ snow: { amount: 0.5 } }) },
 ];
 export const SHOTS: Shot[] = [...SHOTS1, ...SHOTS2];
