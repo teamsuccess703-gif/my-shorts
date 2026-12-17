@@ -522,14 +522,14 @@ const SHOTS2: Shot[] = [
   { id: "18a", f0: 6924, f1: 6967, place: "A", cam: move(6924, 6967, [[-24.8, 1.5, -21.9], [-26.5, 1.3, -22.4], 38], [[-24.95, 1.5, -21.95], [-26.5, 1.3, -22.4], 36]),
     actors: (F) => [malikIgloo(F, W_EARS), hugoBuild(F, { look: MALIK_IG, face: F_GRIN, skin: [PALE, 0.9] })], props: (F) => [igloo(), ...lastBlockProp(F)], world: () => ({ snow: { amount: 0.5 } }) },
   // 18 · "Elles sont blanches."
-  { id: "18b", f0: 6967, f1: 6993, place: "A", cam: move(6967, 6993, [[-23.3, 1.52, -22.55], [-23.4, 1.45, -23.9], 34], [[-23.3, 1.52, -22.65], [-23.4, 1.46, -23.9], 33]),
+  { id: "18b", f0: 6967, f1: 6993, place: "A", cam: move(6967, 6993, [[-23.25, 1.5, -22.1], [-23.4, 1.4, -23.9], 40], [[-23.26, 1.5, -22.2], [-23.4, 1.4, -23.9], 39]),
     actors: (F) => [hugoBuild(F, { look: MALIK_IG, face: F_O, skin: [PALE, 0.9] })], props: () => [igloo()], world: () => ({ snow: { amount: 0.5 } }) },
   // 18 · "Tu les touches. Rien. Pas de douleur, pas de picotement."
-  { id: "18c", f0: 6993, f1: 7083, place: "A", cam: move(6993, 7083, [[-23.2, 1.5, -22.15], [-23.4, 1.35, -23.9], 40], [[-23.22, 1.5, -22.3], [-23.4, 1.38, -23.9], 38]),
+  { id: "18c", f0: 6993, f1: 7083, place: "A", cam: move(6993, 7083, [[-23.1, 1.5, -21.6], [-23.4, 1.3, -23.9], 44], [[-23.12, 1.5, -21.75], [-23.4, 1.32, -23.9], 43]),
     actors: (F) => { const t = ramp(F, 6996, 7008); return [hugoBuild(F, { look: MALIK_IG, face: F >= 7017 ? F_FLAT : F_O, skin: [PALE, 0.9], handR: [mix(0.3, 0.55, t), mix(0.55, 1.85, t), mix(0.6, 0.1, t)], handL: [mix(-0.3, -0.55, t), mix(0.5, 1.85, t), mix(0.6, 0.1, t)] })]; },
     props: () => [igloo()], world: () => ({ snow: { amount: 0.5 } }) },
   // 18 · "Juste... rien."
-  { id: "18d", f0: 7083, f1: 7119, place: "A", cam: move(7083, 7119, [[-23.32, 1.55, -22.85], [-23.4, 1.5, -23.9], 30], [[-23.33, 1.55, -22.95], [-23.4, 1.5, -23.9], 29]),
+  { id: "18d", f0: 7083, f1: 7119, place: "A", cam: move(7083, 7119, [[-23.28, 1.52, -22.4], [-23.4, 1.45, -23.9], 36], [[-23.29, 1.52, -22.5], [-23.4, 1.45, -23.9], 35]),
     actors: (F) => [hugoBuild(F, { look: MALIK_IG, face: F_FLAT, skin: [PALE, 0.9], handR: [0.5, 0.1, 0.15], handL: [-0.5, 0.1, 0.15] })], props: () => [igloo()], world: () => ({ snow: { amount: 0.5 } }) },
   // 18 · "Malik court chercher la prof."
   { id: "18e", f0: 7119, f1: 7165, place: "A", cam: move(7119, 7165, [[-28.6, 1.9, -26.6], [-21.5, 1.0, -20.5], 46], [[-28.3, 1.9, -26.3], [-21, 1.0, -20.3], 46]),
