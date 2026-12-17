@@ -63,7 +63,7 @@ function propMesh(p: Prop): THREE.Object3D {
     box(1.62, 0.6, 0.04, glass, 0, 1.22, 0.78);
     [[-0.85, 1.3], [0.85, 1.3], [-0.85, -1.3], [0.85, -1.3]].forEach(([x, z]) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.25, 16), dark); w.rotation.z = Math.PI / 2; w.position.set(x, 0.33, z); g.add(w); });
     [-0.6, 0.6].forEach((x) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.14, 0.05), new THREE.MeshBasicMaterial({ color: "#fff4c8" })); l.position.set(x, 0.72, 2.02); g.add(l);
-      const beam = new THREE.Mesh(new THREE.ConeGeometry(1.4, 7, 20, 1, true), new THREE.MeshBasicMaterial({ color: "#fff2b0", transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide })); beam.rotation.x = -Math.PI / 2; beam.position.set(x, 0.6, 5.5); g.add(beam); });
+      const beam = new THREE.Mesh(new THREE.ConeGeometry(1.4, 7, 20, 1, true), new THREE.MeshBasicMaterial({ color: "#fff2b0", transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide })); beam.rotation.x = -Math.PI / 2; beam.position.set(x, 0.6, 5.5); beam.userData.beam = true; g.add(beam); });
     [-0.6, 0.6].forEach((x) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 0.05), new THREE.MeshBasicMaterial({ color: "#ff3a2a" })); l.position.set(x, 0.72, -2.02); g.add(l); });
     g.position.set(...p.at); g.rotation.y = p.rot ?? 0; return g; }
   if (p.kind === "igloo") { const g = new THREE.Group(), m = PM.snow, ink = flatPaint("#b9c8dc", 0.9);

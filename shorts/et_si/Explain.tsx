@@ -303,5 +303,5 @@ export const Stamp: React.FC<{ s?: { t: string; sub?: string; f0: number; f1?: n
 };
 /** night over the village (the car scene) */
 export const Night: React.FC<{ k: number }> = ({ k }) => k <= 0 ? null : (
-  <AbsoluteFill style={{ pointerEvents: "none", background: `rgba(6,10,36,${0.5 * k})`, mixBlendMode: "multiply" }} />
+  <AbsoluteFill style={{ pointerEvents: "none", background: `rgba(6,10,40,${0.55 * k})` }} />
 );
