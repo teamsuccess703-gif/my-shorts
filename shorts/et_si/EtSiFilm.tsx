@@ -60,7 +60,7 @@ function propMesh(p: Prop): THREE.Object3D {
     const box = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
     box(1.75, 0.55, 4.0, body, 0, 0.62, 0); box(1.7, 0.06, 2.0, body, 0, 1.98, -0.25);
     [[-0.82, 0.75], [0.82, 0.75], [-0.82, -1.15], [0.82, -1.15]].forEach(([x, z]) => box(0.07, 1.05, 0.07, body, x, 1.42, z));
-    box(1.62, 1.0, 0.04, glass, 0, 1.42, 0.78);
+    void glass;
     [[-0.85, 1.3], [0.85, 1.3], [-0.85, -1.3], [0.85, -1.3]].forEach(([x, z]) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.25, 16), dark); w.rotation.z = Math.PI / 2; w.position.set(x, 0.33, z); g.add(w); });
     [-0.6, 0.6].forEach((x) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.14, 0.05), new THREE.MeshBasicMaterial({ color: "#fff4c8" })); l.position.set(x, 0.72, 2.02); g.add(l);
       const beam = new THREE.Mesh(new THREE.ConeGeometry(1.4, 7, 20, 1, true), new THREE.MeshBasicMaterial({ color: "#fff2b0", transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide })); beam.rotation.x = -Math.PI / 2; beam.position.set(x, 0.6, 5.5); beam.userData.beam = true; g.add(beam); });
