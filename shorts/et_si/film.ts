@@ -628,7 +628,7 @@ const inCar = (m: CastMember, F: number, dz: number, face: Face, style?: Style3)
   const pose = sit({ at: D2([x, CAR_Z + dz]), turn, seatY: m2D(0.45) / k, floorY: 0, head: { turn: turn + (dz > 0 ? 0.25 : -0.1), tilt: 0.03 }, handR: [0.25, 0.75, 0.55], handL: [-0.25, 0.75, 0.55], face: { ...face, blink: face.eyes === "line" ? 0 : blinkAt(F, BL) } });
   return { id: m.id + "car", style: style ?? m.style, pose, y: groundAt(x, CAR_Z) + 0.12 };
 };
-const carCast = (F: number) => [inCar(MOTHER, F, -0.38, F_CRY), inCar(HUGO, F, 0.38, F_DAZED, tinted(HUGO, COLD_SKIN, 0.6).style)];
+const carCast = (F: number) => [inCar(MOTHER, F, -0.38, F_CRY), inCar(HUGO, F, 0.38, F_DAZED, tinted(HUGO, COLD_SKIN, 0.6))];
 const followCar = (dx: number, dy: number, dz: number, tx: number, ty: number, tz: number, fov: number) => (F: number): Cam => { const x = carX(F);
   return { pos: [x + dx, dy, CAR_Z + dz], target: [x + tx, ty, CAR_Z + tz], fov, roll: 0.6 * Math.sin(F / 25) }; };
 
