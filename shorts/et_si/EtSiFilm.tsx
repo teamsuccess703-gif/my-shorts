@@ -15,6 +15,7 @@ import { mountHospital } from "./hospital";
 import { makeSnow } from "./snow";
 import { WIDTH, HEIGHT } from "./layout";
 import { D_SCALE } from "./acting";
+import { Explain, Label, Alarm } from "./Explain";
 import { shotAt, CHUNKS, type Place, type World, type Prop } from "./film";
 
 type V3 = [number, number, number];
@@ -46,7 +47,14 @@ function mount(place: Place, scene: THREE.Scene, gl: THREE.WebGLRenderer): Mount
 const PM = (() => { const m = { snow: flatPaint("#f7fafe", 0.8), wafer: flatPaint("#d9a35b", 0.7), vanilla: flatPaint("#fbf1d6", 0.6), plaidA: flatPaint("#d9a52e", 0.9), plaidB: flatPaint("#b33a3a", 0.9), duvet: flatPaint("#e07a2e", 0.85) }; return m; })();
 function propMesh(p: Prop): THREE.Object3D {
   const s = p.s ?? 1;
-  if (p.kind === "ball" || p.kind === "lump") { const o = new THREE.Mesh(new THREE.SphereGeometry(s, 12, 8), PM.snow); if (p.kind === "lump") o.scale.set(1.2, 0.8, 1); o.position.set(...p.at); o.castShadow = true; return o; }
+  if (p.kind === "igloo") { const g = new THREE.Group(), m = PM.snow, ink = flatPaint("#b9c8dc", 0.9);
+    const d = new THREE.Mesh(new THREE.SphereGeometry(s, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), m); d.castShadow = true; d.receiveShadow = true; g.add(d);
+    [0.3, 0.55, 0.78].forEach((a) => { const r = new THREE.Mesh(new THREE.TorusGeometry(s * Math.cos(a) + 0.005, 0.012, 6, 40), ink); r.rotation.x = Math.PI / 2; r.position.y = s * Math.sin(a); g.add(r); });
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.7, 16, 1, false, 0, Math.PI), m); t.rotation.z = Math.PI / 2; t.rotation.y = Math.PI / 2; t.position.set(0, 0, s - 0.05); g.add(t);
+    const hole = new THREE.Mesh(new THREE.CircleGeometry(0.33, 16, 0, Math.PI), flatPaint("#28324a", 1)); hole.position.set(0, 0.01, s + 0.31); g.add(hole);
+    g.position.set(...p.at); return g; }
+  if ((p.kind === "box") || (p.color && p.size)) { const o = new THREE.Mesh(new THREE.BoxGeometry(...(p.size ?? [0.2, 0.2, 0.2])), flatPaint(p.color ?? "#cccccc", 0.85)); o.position.set(...p.at); o.rotation.y = p.rot ?? 0; o.castShadow = true; o.receiveShadow = true; return o; }
+  if (p.kind === "ball" || p.kind === "lump") { const o = new THREE.Mesh(new THREE.SphereGeometry(s, 12, 8), p.color ? flatPaint(p.color, 0.85) : PM.snow); if (p.kind === "lump") o.scale.set(1.2, 0.8, 1); o.position.set(...p.at); o.castShadow = true; return o; }
   if (p.kind === "cone") { const g = new THREE.Group(); const c = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.14, 12), PM.wafer); c.rotation.x = Math.PI; c.position.y = -0.02; g.add(c);
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), PM.vanilla); b.position.y = 0.06; g.add(b); g.scale.setScalar(s); g.position.set(...p.at); return g; }
   const sz = p.size ?? [1, 0.1, 1], o = new THREE.Mesh(new THREE.BoxGeometry(...sz), p.kind === "duvet" ? PM.duvet : p.kind === "plaidA" ? PM.plaidA : PM.plaidB);
@@ -92,6 +100,10 @@ const Stage: React.FC = () => {
   );
 };
 
+/** the 2D cards and the red pulse, driven by the shot's world */
+const Overlays: React.FC = () => { const F = useCurrentFrame(), w = shotAt(F).world?.(F) ?? {};
+  return <><Alarm k={w.alarm ?? 0} /><Label on={w.card === "label"} /><Explain /></>; };
+
 /** the title of the video, frosty, over scene 5 */
 const Title: React.FC = () => {
   const F = useCurrentFrame(), k = shotAt(F).world?.(F).title ?? 0;
@@ -121,10 +133,11 @@ const Captions: React.FC = () => {
   );
 };
 
-export const Film: React.FC<{ captions?: boolean }> = ({ captions = true }) => (
+export const Film: React.FC<{ captions?: boolean }> = ({ captions = false }) => (
   <AbsoluteFill style={{ backgroundColor: "#d7e4f2" }}>
     <Stage />
     <AbsoluteFill style={{ background: "radial-gradient(ellipse 85% 75% at 50% 48%, rgba(0,0,0,0) 64%, rgba(8,12,40,0.25) 100%)", pointerEvents: "none" }} />
+    <Overlays />
     <Title />
     {captions && <Captions />}
   </AbsoluteFill>
