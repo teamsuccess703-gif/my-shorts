@@ -50,7 +50,7 @@ export const mountBridge = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   const pine = (x: number, z: number, s: number) => { const y0 = groundAt(x, z); if (y0 < -0.8) return;
     A.cyl(0.18 * s, 1.2 * s, mTrunk, x, y0 + 0.6 * s, z, [0, 0, 0], 8);
     [[2.0, 2.6, 1.0], [1.6, 2.2, 2.4], [1.1, 1.9, 3.6]].forEach(([r, h, y], k) => A.cyl(r * s, h * s, k % 2 ? mPine2 : mPine, x, y0 + (y + h / 2) * s, z, [0, rnd(x + z + k) * 2, 0], 9, 0)); };
-  for (let i = 0; i < 90; i++) { const sx = i % 2 ? 1 : -1, x = sx * (H + 5 + rnd(i) * 60), z = -70 + rnd(i + 50) * 140; if (Math.abs(z) < 16 && Math.abs(x) < H + 16) continue;   // a clearing around both ends of the bridge pine(x, z, 0.8 + rnd(i + 99) * 0.7); }
+  for (let i = 0; i < 90; i++) { const sx = i % 2 ? 1 : -1, x = sx * (H + 5 + rnd(i) * 60), z = -70 + rnd(i + 50) * 140; if (Math.abs(z) < 16 && Math.abs(x) < H + 16) continue; pine(x, z, 0.8 + rnd(i + 99) * 0.7); }
   root.add(A.done());
   const M = new Builder(), mRock = flatPaint("#7d93bd", 0.95), mRock2 = flatPaint("#6b80a8", 0.95), mSnow = flatPaint("#f4f8fc", 0.8);
   for (let k = 0; k < 20; k++) { const a = (k / 20) * Math.PI * 2 + rnd(k) * 0.2, d = 480 + rnd(k + 40) * 180, r = 70 + rnd(k + 80) * 60, h = 80 + rnd(k + 120) * 100, ry = rnd(k) * 3;
