@@ -251,8 +251,21 @@ const SHOTS2: Shot[] = [
     props: (F, as) => drumProps(drummerOf(as), true, false) },
 ];
 
-export const SHOTS: Shot[] = [...SHOTS1, ...SHOTS2];
+
+// =============== BLOCK 3 · sentences 13-17 (f1036 → f1616): the question over the frozen bridge, then the explanation card (Mechanism.tsx) over it ===============
+const frozenArmy = (F: number) => army2(F, MARK, { turn: Math.PI / 2, face: F_O, hands: armsUp }, 0.25, () => ({ face: F_SCARED }))
+  .map((a) => (a.id === "captain" ? { ...a, pose: markPose([a.pose.hips[0], a.pose.hips[2]], Math.PI / 2, 7, 0, { ...F_O, blink: 0 }, { hands: (h, t) => [local(h, t, 0.55, 0.9, 0.2), local(h, t, -0.55, 0.95, 0.1)] }) } : a));
+const SHOTS3: Shot[] = [
+  // 13 · « Mais comment de simples pas pourraient secouer un pont ? » : the frozen bridge from the river, a big « ? »
+  { id: "13", f0: 1036, f1: 1113, cam: move(1036, 1113, [[3.2, -1.4, 24], [0, -1.2, 0], 60], [[2.8, -1.0, 20], [0, -0.8, 0], 56]),
+    world: (F) => ({ wave: waveAt(F) }), actors: frozenArmy, props: (F, as) => drumProps(drummerOf(as), true, false) },
+  // 14-17 · the explanation card on top, the frozen bridge drifting below it
+  { id: "14", f0: 1113, f1: 1616, cam: move(1113, 1616, [[4.5, 0.2, 27], [0, 6.2, 0], 64], [[-4.5, 0.6, 30], [0, 6.6, 0], 64], 0.3),
+    world: (F) => ({ wave: waveAt(F) }), actors: frozenArmy, props: (F, as) => drumProps(drummerOf(as), true, false) },
+];
+
+export const SHOTS: Shot[] = [...SHOTS1, ...SHOTS2, ...SHOTS3];
 /** what is animated so far */
-export const ANIMATED_UNTIL = 1036;
+export const ANIMATED_UNTIL = 1616;
 export const shotAt = (F: number) => SHOTS.find((s) => F >= s.f0 && F < s.f1) ?? SHOTS[SHOTS.length - 1];
 void towards;

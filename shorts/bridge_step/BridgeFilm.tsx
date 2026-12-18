@@ -10,6 +10,7 @@ import { mountBridge } from "./bridge";
 import { makeDrum, makeStick } from "./props";
 import { WIDTH, HEIGHT, D_SCALE, STILL } from "./layout";
 import { shotAt, type Prop } from "./film";
+import { Mechanism, Question } from "./Mechanism";
 
 const SUN: [number, number, number] = (() => { const v = new THREE.Vector3(-0.5, 0.7, 0.5).normalize(); return [v.x, v.y, v.z]; })();
 const puffMat = new THREE.MeshBasicMaterial({ color: "#f3e7cf", transparent: true, opacity: 0.8, depthWrite: false });
@@ -52,5 +53,7 @@ export const Film: React.FC = () => (
     <ThreeCanvas width={WIDTH} height={HEIGHT} shadows gl={{ antialias: true, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 45, near: 0.03, far: 2500 }}>
       <Inner />
     </ThreeCanvas>
+    <Question />
+    <Mechanism />
   </AbsoluteFill>
 );
