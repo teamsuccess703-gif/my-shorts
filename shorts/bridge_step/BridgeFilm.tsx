@@ -17,7 +17,7 @@ const puffMat = new THREE.MeshBasicMaterial({ color: "#f3e7cf", transparent: tru
 function propMesh(p: Prop): THREE.Object3D {
   if (p.kind === "drum") { const d = makeDrum(); d.position.set(...p.at); d.rotation.set(0, p.turn, 0); d.rotateX(0.25); d.scale.setScalar(p.s); return d; }
   if (p.kind === "stick") { const g = makeStick(new THREE.Vector3(...p.from), new THREE.Vector3(...p.to)); g.scale.setScalar(1); return g; }
-  const g = new THREE.Group(), r = 0.05 + 0.12 * p.s, m = puffMat.clone(); m.opacity = 0.75 * (1 - p.s);
+  const g = new THREE.Group(), r = 0.025 + 0.06 * p.s, m = puffMat.clone(); m.opacity = 0.75 * (1 - p.s);
   for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(r * (0.7 + 0.2 * i), 10, 8), m); b.position.set((i - 1) * r * 0.9, r * 0.4, (i % 2) * r * 0.5); g.add(b); }
   g.position.set(...p.at); return g;
 }
