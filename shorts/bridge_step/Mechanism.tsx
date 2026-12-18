@@ -42,7 +42,7 @@ const Hand: React.FC<{ x: number; y: number; flip?: boolean }> = ({ x, y, flip }
   </g>
 );
 const Label: React.FC<{ x: number; y: number; t: string; o: number; size?: number; color?: string }> = ({ x, y, t, o, size = 46, color = INK }) => (
-  <text x={x} y={y} textAnchor="middle" fontFamily={FONT} fontSize={size} fill={color} stroke={PAPER} strokeWidth={10} paintOrder="stroke" opacity={o}
+  <text x={x} y={y} textAnchor="middle" fontFamily={FONT} fontWeight={900} fontSize={size * 1.15} fill={color} stroke={PAPER} strokeWidth={10} paintOrder="stroke" opacity={o}
     transform={`translate(${x},${y}) scale(${0.7 + 0.3 * ease(o)}) translate(${-x},${-y})`}>{t}</text>
 );
 
@@ -54,7 +54,7 @@ export const Question: React.FC = () => {
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
       <div style={{ position: "absolute", left: 0, right: 0, top: 380 + bob, textAlign: "center", fontFamily: FONT, fontSize: 420, color: "#ffd23a",
-        WebkitTextStroke: "16px #10121e", opacity: out, transform: `scale(${0.4 + 0.6 * k}) rotate(${-8 + 8 * k}deg)` }}>?</div>
+        fontWeight: 900, WebkitTextStroke: "16px #10121e", opacity: out, transform: `scale(${0.4 + 0.6 * k}) rotate(${-8 + 8 * k}deg)` }}>?</div>
     </AbsoluteFill>
   );
 };
