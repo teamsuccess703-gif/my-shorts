@@ -160,7 +160,7 @@ const SHOTS1: Shot[] = [
       : mb.m.id === "drummer" ? member(mb, F, { ...HALTED, after: "stand" }, STILL, { hands: restHands, face: F_FIRM, head: { tilt: -0.12 } }) : member(mb, F, HALTED, STILL)),
     props: (F, as) => drumProps(drummerOf(as), true) },
   // 5 · « Joue, ou tu cires les bottes de tout le régiment ! » : side two-shot, the red captain leans over the little drummer and points at him
-  { id: "5", f0: 363, f1: 444, cam: move(363, 444, [[-0.65, 0.92, 0.9], [1.5, 0.95, -0.05], 50], [[-0.45, 0.93, 0.82], [1.5, 0.97, -0.05], 45]),
+  { id: "5", f0: 363, f1: 444, cam: move(363, 444, [[0.3, 0.95, 0.8], [1.7, 1.0, -0.1], 52], [[0.4, 0.96, 0.74], [1.7, 1.02, -0.1], 47]),
     actors: (F) => ARMY.map((mb) => mb.m.id === "captain" ? member(mb, F, { ...HALTED, after: "stand" }, STILL, { turn: -Math.PI / 2, face: speak(F_SHOUT, F, wordsIn(363, 440)), skin: [RED_SKIN, 1], lean: [-0.18, 0], jitter: 0.02,
         hands: (h, t) => [local(h, t, 0.22, 0.95, 0.85), local(h, t, -0.48, 0.55, -0.05)] })
       : mb.m.id === "drummer" ? member(mb, F, { ...HALTED, after: "stand" }, STILL, { hands: restHands, face: F_FIRM, head: { tilt: -0.16 } }) : member(mb, F, HALTED, STILL)),
