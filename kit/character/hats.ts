@@ -7,7 +7,8 @@ import type { V3 } from "./skeleton";
 export type Hat =
   | { t: "straw"; color: string; band: string }
   | { t: "tricorn"; color: string; trim: string }
-  | { t: "beanie"; color: string; cuff: string; pom?: string };   // knitted winter bonnet: a dome over the head, a rolled cuff at the brow and a pompom on top
+  | { t: "beanie"; color: string; cuff: string; pom?: string }   // knitted winter bonnet: a dome over the head, a rolled cuff at the brow and a pompom on top
+  | { t: "shako"; color: string; trim: string; plume: string; tall?: number };   // soldier's tall hat: a flared cylinder, a band, a peak at the front and a pompom plume on top
 /** Hair: a cap that reaches `theta` at the front (rad from the crown) with a spiky fringe and covers down to the nape at the back; `tufts` = spikes with volume; `fall` = long lock that drops over one eye. */
 export interface Hair { color: string; theta: number; amp?: number; spikes?: number; tufts?: number; vol?: number; fall?: { phi: number; width: number; length: number } }
 
@@ -58,6 +59,19 @@ export function makeHat(o: Hat, light: V3): THREE.Object3D {
     const pom = new THREE.Mesh(new THREE.SphereGeometry(0.15, 20, 14), painted(o.pom ?? o.cuff, light, [0.8, 0.66, 0.7])); pom.position.y = 0.6; g.add(pom);
     const pomInk = new THREE.Mesh(new THREE.SphereGeometry(0.15 + 0.035, 20, 14), inner); pomInk.position.y = 0.6; g.add(pomInk);
     g.position.y = 0.0; g.rotation.x = -0.12;
+  } else if (o.t === "shako") {
+    // flared cylinder sitting on the crown (wider at the top), a band at the bottom, a peak at the front, a ball plume on the front of the top
+    const T = o.tall ?? 1, top = 0.3 + 0.62 * T;
+    const SH: P2[] = [[0, top], [0.4, top], [0.475, top - 0.01], [0.49, top - 0.04], [0.43, 0.32], [0.42, 0.28], [0, 0.28]];
+    g.add(new THREE.Mesh(lathe(SH, 56), painted(o.color, light, [0.7, 0.62, 0.74])), new THREE.Mesh(lathe(inflate(SH, 0.04), 56), inner));
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.445, 0.432, 0.1, 48, 1, true), painted(o.trim, light, [0.8, 0.62, 0.45])); band.position.y = 0.35; g.add(band);
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.49, 0.48, 0.05, 48, 1, true), painted(o.trim, light, [0.8, 0.62, 0.45])); rim.position.y = top - 0.035; g.add(rim);
+    const peakG = new THREE.CylinderGeometry(0.5, 0.5, 0.035, 32, 1, false, -Math.PI / 2, Math.PI); peakG.scale(1, 1, 0.72);
+    const peak = new THREE.Mesh(peakG, painted("#1c1a22", light, [0.7, 0.6, 0.7])); peak.position.set(0, 0.29, 0.02); peak.rotation.x = 0.22; g.add(peak);
+    const peakInk = new THREE.Mesh(peakG.clone().scale(1.07, 1.8, 1.08), inner); peakInk.position.copy(peak.position); peakInk.rotation.x = 0.22; g.add(peakInk);
+    const plume = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 14), painted(o.plume, light, [0.8, 0.66, 0.7])); plume.position.set(0, top + 0.1, 0.3); plume.scale.set(1, 1.35, 1); g.add(plume);
+    const plumeInk = new THREE.Mesh(new THREE.SphereGeometry(0.165, 20, 14), inner); plumeInk.position.copy(plume.position); plumeInk.scale.copy(plume.scale); g.add(plumeInk);
+    g.position.y = 0.04; g.rotation.x = -0.08;
   } else {
     g.add(new THREE.Mesh(lathe(TRI, 72, modTri), painted(o.color, light, [0.66, 0.6, 0.78])), new THREE.Mesh(lathe(inflate(TRI, 0.04), 72, modTri), inner));
     const pts: THREE.Vector3[] = [];
