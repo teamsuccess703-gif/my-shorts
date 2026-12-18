@@ -14,13 +14,13 @@ import { CAST } from "./cast";
 import { makeDrum, makeStick } from "./props";
 
 type View = { pos: V3; target: V3; fov: number };
-const XC = -BRIDGE.half - 5.7, Z0 = -5;   // the line stands on the grass beside the path, the bridge off to the right (nothing between it and the camera)
+const XC = -BRIDGE.half - 4.6, Z0 = -5;   // the line stands on the grass beside the path; the camera looks at it from the far side, the bridge behind them
 export const CAST_VIEWS: View[] = [
-  { pos: [XC, 1.25, Z0 + 7.2], target: [XC, 0.85, Z0], fov: 38 },
-  { pos: [XC + 4.4, 1.7, Z0 + 5.2], target: [XC + 0.2, 0.85, Z0], fov: 42 },
+  { pos: [XC, 1.3, Z0 - 8.2], target: [XC, 0.95, Z0], fov: 44 },
+  { pos: [XC - 4.2, 1.8, Z0 - 6.6], target: [XC - 0.2, 0.9, Z0], fov: 44 },
 ];
 /** where each one stands along the line (x offset from XC, m), in the CAST order: soldier, captain, drummer, soldier, soldier */
-const SPOTS = [-2.3, -1.15, 0, 1.1, 2.25];
+const SPOTS = [1.8, 0.9, 0, -0.9, -1.8];
 const SUN = new THREE.Vector3(-0.5, 0.7, 0.5).normalize();
 
 const Inner: React.FC = () => {
@@ -40,11 +40,11 @@ const Inner: React.FC = () => {
       const at: [number, number] = [m2D(XC + SPOTS[i]), m2D(Z0)], turn = towards(at, [m2D(v.pos[0]), m2D(v.pos[2])]), drummer = m.id === "drummer";
       const c: V3 = [at[0], 1.21, at[1]];
       const pose = stance({ at, turn, weight: i % 2 ? 1 : -1, open: 0.08, lean: [0, 0], head: { turn: turn + (m.id === "captain" ? -0.15 : 0), tilt: m.id === "captain" ? -0.08 : 0.02, dy: 0 },
-        handR: drummer ? [0.22, 0.12, 0.5] : [0.5, 0.04, 0.1], handL: drummer ? [-0.22, 0.12, 0.5] : [-0.5, 0.04, 0.1], face: { ...m.face, blink: 0 } });
+        handR: drummer ? [0.24, 0.36, 0.5] : [0.5, 0.04, 0.1], handL: drummer ? [-0.24, 0.36, 0.5] : [-0.5, 0.04, 0.1], face: { ...m.face, blink: 0 } });
       if (drummer) {   // the drum hangs in front of the hips, the two sticks rest on its skin (positions scaled from the feet like the character)
         const s = m.style.size ?? 1, sc = (p: V3) => new THREE.Vector3(at[0] + (p[0] - at[0]) * s, p[1] * s, at[1] + (p[2] - at[1]) * s);
-        const drum = makeDrum(); drum.position.copy(sc(local(c, turn, 0, -0.3, 0.62))); drum.rotation.set(0.25 * Math.cos(turn), 0, -0.25 * Math.sin(turn)); drum.scale.setScalar(s); chars.add(drum); extra.push(drum);
-        [1, -1].forEach((k) => { const st = makeStick(sc(local(c, turn, 0.22 * k, 0.12, 0.5)), sc(local(c, turn, 0.1 * k, 0.05, 0.85))); chars.add(st); extra.push(st); });
+        const drum = makeDrum(); drum.position.copy(sc(local(c, turn, 0, -0.08, 0.6))); drum.rotation.set(0.25 * Math.cos(turn), 0, -0.25 * Math.sin(turn)); drum.scale.setScalar(s); chars.add(drum); extra.push(drum);
+        [1, -1].forEach((k) => { const st = makeStick(sc(local(c, turn, 0.24 * k, 0.36, 0.5)), sc(local(c, turn, 0.1 * k, 0.26, 0.82))); chars.add(st); extra.push(st); });
       }
       return buildCharacter(pose, m.style, env);
     });
