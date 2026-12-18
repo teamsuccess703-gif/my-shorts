@@ -54,7 +54,7 @@ export const ARMY: Member[] = [
 export const HALT = 2.0;
 export const at0 = (mb: Member, front: number): [number, number] => [front + mb.off[0], mb.off[1]];
 
-type Act = { face?: Face; hands?: (hips: V3, turn: number, F: number) => [V3, V3]; skin?: [string, number]; turn?: number; head?: { turn?: number; tilt?: number }; lean?: [number, number]; jitter?: number };
+type Act = { off?: number; face?: Face; hands?: (hips: V3, turn: number, F: number) => [V3, V3]; skin?: [string, number]; turn?: number; head?: { turn?: number; tilt?: number }; lean?: [number, number]; jitter?: number };
 const styleOf = (m: CastMember, o: Act): Style3 => (o.skin && o.skin[1] > 0 ? { ...m.style, skin: mixHex(m.style.skin, o.skin[0], o.skin[1]) } : m.style);
 const faceOf = (m: CastMember, o: Act, F: number, idx: number): Face => { const f = o.face ?? m.face; return { ...f, blink: f.eyes === "arc" ? 0 : blinkAt(F, BL.map((b) => b + idx * 7)) }; };
 
@@ -79,14 +79,14 @@ export function member(mb: Member, F: number, plan: { from: number; to: number; 
   if (wl.walking && F >= plan.f0) {
     const turn = wl.heading, sw = 0.28 * wl.forwardR;
     const [hR, hL] = o.hands ? o.hands(wl.hips, turn, F) : [local(wl.hips, turn, 0.5, 0.3, 0.12 - sw), local(wl.hips, turn, -0.5, 0.3, 0.12 + sw)];
-    const pose: Pose3 = { hips: wl.hips, turn, lean: [0.04 * wl.env, 0], footR: wl.footR, footL: wl.footL, handR: hR, handL: hL,
+    const pose: Pose3 = { hips: wl.hips, turn, lean: o.lean ?? [0.04 * wl.env, 0], footR: wl.footR, footL: wl.footL, handR: hR, handL: hL,
       elbowPoleR: local([0, 0, 0], turn, 1, -0.3, -0.4), elbowPoleL: local([0, 0, 0], turn, -1, -0.3, -0.4), kneePoleR: local([0, 0, 0], turn, 0.2, 0, 1), kneePoleL: local([0, 0, 0], turn, -0.2, 0, 1),
       head: { turn: turn + (o.head?.turn ?? 0), tilt: o.head?.tilt ?? 0.03, dy: 0 }, face };
     const x = wl.hips[0] * D_SCALE, z = wl.hips[2] * D_SCALE;
     return { id: mb.m.id, style, pose, y: floorAt(x, z, w) };
   }
   const at = D2(B), turn = (o.turn ?? Math.PI / 2) + (o.jitter ?? 0) * Math.sin(F * 2.3);
-  const pose = plan.after === "mark" ? markPose(at, turn, F, 0, face, o)
+  const pose = plan.after === "mark" ? markPose(at, turn, F, o.off ?? 0, face, o)
     : stance({ at, turn, weight: 1, open: 0.06, lean: o.lean, head: { turn: turn + (o.head?.turn ?? 0), tilt: o.head?.tilt ?? 0.02, dy: 0 },
         handR: [0.5, 0.05, 0.12], handL: [-0.5, 0.05, 0.12], face });
   if (plan.after === "stand" && o.hands) { const c: V3 = pose.hips; const [r, l] = o.hands(c, turn, F); pose.handR = r; pose.handL = l; }
@@ -182,16 +182,18 @@ const F_O: Face = { eyes: "O", mouth: "o", brows: { ang: 0.24, height: 0.07 }, e
 const F_SCARED: Face = { eyes: "O", mouth: "wavy", brows: { ang: 0.3, height: 0.06 }, eyesY: 0.035 };
 /** THE BRIDGE'S MOTION: a small jolt on « craquement », calm, then from « câbles » a swing that grows at every step (one swing per 2 steps)
  *  until « soulever »; on « se fige » it freezes high (almost still image) */
-export const FREEZE = 971;
+export const FREEZE = 971, CALM0 = 1616;
 export const waveAt = (F: number): Wave => {
   if (F >= 726 && F < 746) return { amp: 0.06 * Math.sin((Math.PI * (F - 726)) / 20), n: 2, phase: (2 * Math.PI * F) / 8 };
   if (F < 781) return STILL;
+  if (F >= CALM0) { const d = F - CALM0, amp = 2.14 * Math.exp(-d / 38) + 0.12 * Math.exp(-(((F - 1756) / 10) ** 2));   // dies down; a last little dip on « soupire »
+    return { amp: F > 1806 ? 0 : amp * (1 - ramp(F, 1790, 1806)), n: 1, phase: (2 * Math.PI * (FREEZE + 0.04 * (CALM0 - FREEZE) + d * 0.8)) / 30, roll: 0.04 * Math.exp(-d / 30) * Math.sin(F / 9) }; }
   const Fe = F < FREEZE ? F : FREEZE + (F - FREEZE) * 0.04, k = Math.min(1, (Fe - 781) / 190);
   return { amp: 0.04 + 2.1 * Math.pow(k, 1.5), n: 1, phase: (2 * Math.PI * Fe) / 30, roll: 0.05 * k * Math.sin(Fe / 9) };
 };
 /** soldiers thrown into the air (the big exaggeration): from « soulever » they float above the deck, arms up */
 const AIR0 = 937;
-const airOf = (mb: Member, F: number) => (mb.m.id.startsWith("soldier") ? ramp(F, AIR0 + (mb.idx % 4) * 2, AIR0 + 14) * (0.7 + 0.35 * Math.abs(Math.sin(mb.idx * 1.7))) : 0);
+const airOf = (mb: Member, F: number) => (mb.m.id.startsWith("soldier") ? ramp(F, AIR0 + (mb.idx % 4) * 2, AIR0 + 14) * (1 - ramp(F, CALM0, CALM0 + 10 + (mb.idx % 3) * 3)) * (0.7 + 0.35 * Math.abs(Math.sin(mb.idx * 1.7))) : 0);
 const armsUp = (hips: V3, turn: number, F: number): [V3, V3] => [local(hips, turn, 0.5, 1.35 + 0.1 * Math.sin(F / 3), 0.1), local(hips, turn, -0.5, 1.35 + 0.1 * Math.cos(F / 3), 0.1)];
 const handsToMouth = (hips: V3, turn: number): [V3, V3] => [local(hips, turn, 0.1, 1.42, 0.42), local(hips, turn, -0.1, 1.42, 0.42)];
 /** the drummer's hop: quick little jumps out of the army's rhythm */
@@ -264,8 +266,51 @@ const SHOTS3: Shot[] = [
     world: (F) => ({ wave: waveAt(F) }), actors: frozenArmy, props: (F, as) => drumProps(drummerOf(as), true, false) },
 ];
 
-export const SHOTS: Shot[] = [...SHOTS1, ...SHOTS2, ...SHOTS3];
+
+// =============== BLOCK 4 · sentences 18-20 (f1616 → f1958) ===============
+const F_GRIN: Face = { eyes: "arc", mouth: "smile", brows: { ang: 0.1, height: 0.03 }, eyesY: 0.03 };
+const F_SHEEP: Face = { eyes: "moon", lid: 0.5, mouth: "smirk", mouthTilt: -0.12, brows: { ang: 0.2, height: 0.03 }, eyesY: 0.035 };
+/** waddling like ducks: everyone on his own clock, swaying side to side, elbows out flapping */
+const duck = (mb: Member, F: number, face?: Face): Act => {
+  const t = F + mb.idx * 6.3;
+  return { off: Math.round(mb.idx * 7.3) % 30, face: face ?? F_GRIN, lean: [0, 0.14 * Math.sin(t / 4.8)], jitter: 0.06,
+    hands: (h, tr) => [local(h, tr, 0.42, 0.62 + 0.12 * Math.sin(t / 2.6), -0.12), local(h, tr, -0.42, 0.62 + 0.12 * Math.cos(t / 2.6), -0.12)] };
+};
+/** the army walking off out of step: each member starts on his own frame, so no two boots land together */
+const PLAN_OFF = (mb: Member, f0: number) => ({ from: HALT, to: 15, f0: f0 + ((mb.idx * 5) % 13), after: "mark" as const });
+const armyDuck = (F: number, walkFrom: number | null, capFace: Face = F_SHEEP) => { const w = waveAt(F);
+  return ARMY.map((mb) => { const air = airOf(mb, F);
+    const o: Act = mb.m.id === "drummer" ? { face: F_GRIN, hands: restHands, lean: [0, 0.08 * Math.sin(F / 5)] } : mb.m.id === "captain" ? { face: capFace, lean: [0, 0.1 * Math.sin(F / 5.5)] } : duck(mb, F);
+    const a = walkFrom === null ? member(mb, F, mb.m.id === "drummer" || mb.m.id === "captain" ? STAND : HALTED, w, o) : member(mb, F, PLAN_OFF(mb, walkFrom), w, o);
+    return { ...a, y: a.y + air }; }); };
+/** the epilogue: the captain wears the drum, its sticks tucked away; the army strolls behind, out of step */
+const PLAN_EPI = (mb: Member) => ({ from: -14, to: HALT, f0: 1760 + (mb.idx ? (mb.idx * 5) % 13 : 0), after: "stand" as const });
+const capDrumHands = (mute: number) => (h: V3, t: number): [V3, V3] => [mute > 0 ? local(h, t, mix(0.32, 0.08, mute), mix(0.15, 0.34, mute), mix(0.5, 0.62, mute)) : local(h, t, 0.34, 0.15, 0.5), local(h, t, -0.34, 0.15, 0.5)];
+const armyEpi = (F: number, mute = 0) => ARMY.map((mb) => mb.m.id === "captain" ? member(mb, F, PLAN_EPI(mb), STILL, { face: mute > 0.5 ? F_FIRM : F_SHEEP, hands: capDrumHands(mute) })
+  : mb.m.id === "drummer" ? member(mb, F, { ...PLAN_EPI(mb), to: HALT - 0.9 }, STILL, { face: F_GRIN, lean: [0, 0.06 * Math.sin(F / 5)] })
+  : member(mb, F, { ...PLAN_EPI(mb), after: "stand" }, STILL, { ...duck(mb, F, mb.m.face), lean: [0, 0.06 * Math.sin((F + mb.idx * 6) / 5)] }));
+/** the drum goes on the captain now (no sticks) */
+const capDrum = (as: Actor[]) => drumProps(captainOf(as), true, false);
+const SHOTS4: Shot[] = [
+  // 18 · « Alors toute l'armée marche enfin n'importe comment » : they drop back onto the deck and mark time, each on his own beat, waddling; the swing dies
+  { id: "18a", f0: 1616, f1: 1668, cam: (F) => { const w = waveAt(F), y = floorAt(4.4, 0, w); return { pos: [4.4, y + 1.5, 0.7], target: [-2.4, floorAt(-2.4, 0, w) + 0.7, 0], fov: 50, roll: 1.5 * Math.exp(-(F - 1616) / 40) * Math.sin((2 * Math.PI * F) / 30) }; },
+    world: (F) => ({ wave: waveAt(F) }), actors: (F) => armyDuck(F, null), props: (F, as) => drumProps(drummerOf(as), true, false) },
+  // … « comme des canards » : from the side, the whole column waddles off across the bridge, no two boots together
+  { id: "18b", f0: 1668, f1: 1716, cam: move(1668, 1716, [[3.5, 0.9, 6.5], [1.2, 0.45, 0], 52], [[5.0, 0.9, 6.3], [2.6, 0.45, 0], 50]),
+    world: (F) => ({ wave: waveAt(F) }), actors: (F) => armyDuck(F, 1662), props: (F, as) => drumProps(drummerOf(as), true, false) },
+  // 19 · « Le pont ralentit, soupire, et redevient aussi plat qu'une table » : from the river, the swing dies, a last dip on « soupire », then flat
+  { id: "19", f0: 1716, f1: 1824, cam: move(1716, 1824, [[3, -1.2, 23], [0, -1.0, 0], 60], [[2.2, -0.6, 19], [0, -0.6, 0], 56], 0.3),
+    world: (F) => ({ wave: waveAt(F) }), actors: (F) => armyDuck(F, 1662), props: (F, as) => drumProps(drummerOf(as), true, false) },
+  // 20 · « Aujourd'hui, c'est le capitaine qui porte le tambour » : later; the captain leads with the drum on his belly, the little one strolls beside, the army waddles behind
+  { id: "20a", f0: 1824, f1: 1890, cam: (F) => { const c = posOf(captainOf(armyEpi(F))); return { pos: [c[0] + 2.8, c[1] + 1.05, 0.75], target: [c[0], c[1] + 0.85, -0.05], fov: 46, roll: 0.4 * Math.sin(F / 30) }; },
+    actors: (F) => armyEpi(F), props: (F, as) => capDrum(as) },
+  // … « et sur chaque pont, il le garde muet » : close on the captain and the drum, the same frame as the first shot; on « garde » his hand goes flat on the skin
+  { id: "20b", f0: 1890, f1: 1958, cam: move(1890, 1958, [[HALT + 1.55, 1.05, 0.72], [HALT, 0.88, -0.05], 50], [[HALT + 1.35, 1.03, 0.62], [HALT, 0.86, -0.05], 44]),
+    actors: (F) => armyEpi(Math.max(F, 2400), ramp(F, 1920, 1932)).map((a) => ({ ...a, pose: { ...a.pose, face: { ...a.pose.face, blink: blinkAt(F, BL) } } })), props: (F, as) => capDrum(as) },
+];
+
+export const SHOTS: Shot[] = [...SHOTS1, ...SHOTS2, ...SHOTS3, ...SHOTS4];
 /** what is animated so far */
-export const ANIMATED_UNTIL = 1616;
+export const ANIMATED_UNTIL = 1958;
 export const shotAt = (F: number) => SHOTS.find((s) => F >= s.f0 && F < s.f1) ?? SHOTS[SHOTS.length - 1];
 void towards;
