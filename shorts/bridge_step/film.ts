@@ -187,11 +187,11 @@ export const waveAt = (F: number): Wave => {
   if (F >= 726 && F < 746) return { amp: 0.06 * Math.sin((Math.PI * (F - 726)) / 20), n: 2, phase: (2 * Math.PI * F) / 8 };
   if (F < 781) return STILL;
   const Fe = F < FREEZE ? F : FREEZE + (F - FREEZE) * 0.04, k = Math.min(1, (Fe - 781) / 190);
-  return { amp: 0.04 + 1.5 * k * k, n: 1, phase: (2 * Math.PI * Fe) / 30, roll: 0.05 * k * Math.sin(Fe / 9) };
+  return { amp: 0.04 + 2.1 * Math.pow(k, 1.5), n: 1, phase: (2 * Math.PI * Fe) / 30, roll: 0.05 * k * Math.sin(Fe / 9) };
 };
 /** soldiers thrown into the air (the big exaggeration): from « soulever » they float above the deck, arms up */
 const AIR0 = 937;
-const airOf = (mb: Member, F: number) => (mb.m.id.startsWith("soldier") ? ramp(F, AIR0 + (mb.idx % 4) * 2, AIR0 + 16) * (0.45 + 0.25 * Math.abs(Math.sin(mb.idx * 1.7))) : 0);
+const airOf = (mb: Member, F: number) => (mb.m.id.startsWith("soldier") ? ramp(F, AIR0 + (mb.idx % 4) * 2, AIR0 + 14) * (0.7 + 0.35 * Math.abs(Math.sin(mb.idx * 1.7))) : 0);
 const armsUp = (hips: V3, turn: number, F: number): [V3, V3] => [local(hips, turn, 0.5, 1.35 + 0.1 * Math.sin(F / 3), 0.1), local(hips, turn, -0.5, 1.35 + 0.1 * Math.cos(F / 3), 0.1)];
 const handsToMouth = (hips: V3, turn: number): [V3, V3] => [local(hips, turn, 0.1, 1.42, 0.42), local(hips, turn, -0.1, 1.42, 0.42)];
 /** the drummer's hop: quick little jumps out of the army's rhythm */
@@ -224,17 +224,17 @@ const SHOTS2: Shot[] = [
     actors: (F) => army2(F, { turn: Math.PI / 2, face: F_PROUD, skin: [RED_SKIN, 0.4] }, { turn: Math.PI / 2, face: F_FIRM, hands: restHands }, hop(F, 642), (mb) => ({ face: mb.m.face })),
     props: (F, as) => drumProps(drummerOf(as), true) },
   // 9 · « Le pont fait juste un petit craquement, puis plus rien » : under the deck, the boots thumping above; a jolt on « craquement », then calm
-  { id: "9", f0: 699, f1: 771, cam: (F) => { const j = F >= 726 && F < 742 ? 0.03 * Math.sin(F * 2.1) : 0; return { pos: [-0.6, -1.1 + j, 1.9], target: [-0.6, -0.05, 0], fov: 52, roll: j * 20 }; },
+  { id: "9", f0: 699, f1: 771, cam: (F) => { const j = F >= 726 && F < 742 ? 0.03 * Math.sin(F * 2.1) : 0; return { pos: [-0.9, -0.3 + j, -2.3], target: [-0.6, 0.2, 0], fov: 55, roll: j * 20 }; },
     world: (F) => ({ wave: waveAt(F) }),
     actors: (F) => army2(F, { turn: Math.PI / 2, face: F_PROUD }, { turn: Math.PI / 2, face: F_FIRM, hands: restHands }),
     props: (F, as) => drumProps(drummerOf(as), true) },
   // 10 · « Puis les câbles se mettent à chanter » : on the deck, low, looking up the hangers to the main cable that starts to sway
-  { id: "10a", f0: 771, f1: 836, cam: (F) => { const w = waveAt(F); return { pos: [-6.2, floorAt(-6.2, 0.85, w) + 0.45, 0.85], target: [3.5, floorAt(3.5, -0.9, w) + 2.6, -1.0], fov: 56, roll: 0.5 * Math.sin(F / 20) }; },
+  { id: "10a", f0: 771, f1: 836, cam: (F) => { const w = waveAt(F); return { pos: [-7.6, floorAt(-7.6, 0.8, w) + 0.4, 0.8], target: [3.5, floorAt(3.5, -0.9, w) + 2.6, -1.0], fov: 56, roll: 0.5 * Math.sin(F / 20) }; },
     world: (F) => ({ wave: waveAt(F) }),
     actors: (F) => army2(F, { turn: Math.PI / 2, face: F_O }, { turn: Math.PI / 2, face: F_O, hands: restHands }, 0, (mb) => ({ face: mb.idx % 3 ? F_O : mb.m.face })),
     props: (F, as) => drumProps(drummerOf(as), true) },
   // … « et le pont ondule comme une corde à sauter » : from the river, the whole bridge swings
-  { id: "10b", f0: 836, f1: 887, cam: move(836, 887, [[4, -1.5, 31], [0, -2.0, 0], 62], [[3.6, -1.2, 28], [0, -1.6, 0], 58]),
+  { id: "10b", f0: 836, f1: 887, cam: move(836, 887, [[3, -1.2, 23], [0, -1.2, 0], 62], [[2.6, -1.0, 20], [0, -1.0, 0], 60]),
     world: (F) => ({ wave: waveAt(F) }),
     actors: (F) => army2(F, { turn: Math.PI / 2, face: F_O }, { turn: Math.PI / 2, face: F_O, hands: restHands }, 0, () => ({ face: F_SCARED })),
     props: (F, as) => drumProps(drummerOf(as), true) },
@@ -244,7 +244,7 @@ const SHOTS2: Shot[] = [
     actors: (F) => army2(F, { turn: Math.PI / 2, face: F_SCARED, lean: [-0.1, 0] }, { turn: Math.PI / 2, face: F_O, hands: restHands }, 0, () => ({ face: F_SCARED })),
     props: (F, as) => drumProps(drummerOf(as), true) },
   // 12 · « Le capitaine se fige, une botte en l'air » : almost still: the swing freezes high, soldiers hang in the air, the captain stuck on one leg
-  { id: "12", f0: 971, f1: 1036, cam: (F) => { const w = waveAt(F), y = floorAt(2.0, 0, w), k = ramp(F, 971, 1036); return { pos: [3.3 - 0.4 * k, y + 1.05, 1.25 - 0.2 * k], target: [1.6, y + 0.75, -0.1], fov: 50 - 5 * k }; },
+  { id: "12", f0: 971, f1: 1036, cam: (F) => { const w = waveAt(F), y = floorAt(2.0, 0, w), k = ramp(F, 971, 1036); return { pos: [4.1 - 0.4 * k, y + 1.25, 1.35 - 0.15 * k], target: [1.6, y + 1.05, -0.1], fov: 50 - 6 * k }; },
     world: (F) => ({ wave: waveAt(F) }),
     actors: (F) => army2(F, MARK, { turn: Math.PI / 2, face: F_O, hands: armsUp }, 0.25, () => ({ face: F_SCARED }))
       .map((a) => (a.id === "captain" ? { ...a, pose: markPose([a.pose.hips[0], a.pose.hips[2]], Math.PI / 2, 7, 0, { ...F_O, blink: 0 }, { hands: (h, t) => [local(h, t, 0.55, 0.9, 0.2), local(h, t, -0.55, 0.95, 0.1)] }) } : a)),
