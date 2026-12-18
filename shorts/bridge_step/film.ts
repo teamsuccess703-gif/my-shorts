@@ -127,13 +127,13 @@ const puffs = (as: Actor[], F: number): Prop[] => { const l = landed(F); if (l.a
 const HALTED = { ...PLAN_HALT, f0: -400 };   // already at the halt, marking time
 const SHOTS1: Shot[] = [
   // 1 · « Il a sauvé toute une armée en arrêtant de jouer du tambour » : the drummer beating, the army marking time behind; he stops on « arrêtant »
-  { id: "1a", f0: 0, f1: 50, cam: move(0, 50, [[3.0, 0.95, -1.7], [0.85, 0.78, 0], 40], [[2.4, 0.92, -1.25], [0.85, 0.8, 0], 34]),
+  { id: "1a", f0: 0, f1: 50, cam: move(0, 50, [[1.78, 0.92, 0.62], [0.85, 0.74, -0.05], 50], [[1.62, 0.9, 0.48], [0.85, 0.76, -0.05], 43]),
     actors: (F) => armyAt(F, HALTED, STILL, (mb) => (mb.m.id === "drummer" ? { hands: drumHands(F < 40), face: F < 40 ? F_FOCUS : F_FIRM } : mb.m.id === "captain" ? { face: F_PROUD } : {})),
     props: (F, as) => drumProps(drummerOf(as)) },
   // … « au pire moment » : flash-forward, the whole bridge ripples under the army, seen from the river
-  { id: "1b", f0: 50, f1: 98, cam: move(50, 98, [[6, -2, 46], [0, -5, 0], 68], [[5, -1, 38], [0, -3, 0], 62]),
-    world: (F) => ({ wave: { amp: 0.9, n: 3, phase: (2 * Math.PI * F) / 30, roll: 0.05 * Math.sin(F / 7) } }),
-    actors: (F) => { const w = { amp: 0.9, n: 3, phase: (2 * Math.PI * F) / 30, roll: 0.05 * Math.sin(F / 7) }; return armyAt(F, HALTED, w, () => ({ face: F_LAUGH(F) })); },
+  { id: "1b", f0: 50, f1: 98, cam: move(50, 98, [[4, -1.5, 31], [0, -2.5, 0], 62], [[3.5, -1, 27], [0, -2, 0], 58]),
+    world: (F) => ({ wave: { amp: 1.5, n: 3, phase: (2 * Math.PI * F) / 30, roll: 0.05 * Math.sin(F / 7) } }),
+    actors: (F) => { const w = { amp: 1.5, n: 3, phase: (2 * Math.PI * F) / 30, roll: 0.05 * Math.sin(F / 7) }; return armyAt(F, HALTED, w, () => ({ face: F_LAUGH(F) })); },
     props: (F, as) => drumProps(drummerOf(as)) },
   // 2 · « Parce que voilà : ce n'est que le petit tambour » : the column on the grass, the camera tracks the drummer from the side, pushes in on « petit »
   { id: "2a", f0: 98, f1: 163, cam: (F) => { const d = drummerOf(armyAt(F, PLAN_PLATEAU, STILL)), p = posOf(d), k = ramp(F, 135, 160);
@@ -150,28 +150,28 @@ const SHOTS1: Shot[] = [
     actors: (F) => armyAt(F, PLAN_ENTER, STILL, (mb) => (mb.m.id === "drummer" ? { hands: drumHands(true) } : {})),
     props: (F, as) => drumProps(drummerOf(as)) },
   // 3 · « Mais au milieu du pont, il pose ses baguettes » : the last steps to the middle; on « pose » the sticks go down
-  { id: "3", f0: 232, f1: 302, cam: move(232, 302, [[3.6, 1.15, 2.1], [0.9, 0.72, 0], 40], [[2.9, 1.0, 1.6], [0.9, 0.72, 0], 33]),
+  { id: "3", f0: 232, f1: 302, cam: move(232, 302, [[3.2, 1.05, 0.92], [0.9, 0.72, -0.08], 44], [[2.7, 0.98, 0.78], [0.9, 0.72, -0.08], 38]),
     actors: (F) => armyAt(F, PLAN_HALT, STILL, (mb) => (mb.m.id === "drummer" ? (F < 271 ? { hands: drumHands(true), face: F_FOCUS } : { hands: restHands, face: F_FIRM }) : mb.m.id === "captain" ? { face: F_PROUD } : {}))
       .map((a) => (a.id === "drummer" && F >= 271 ? member(ARMY[1], F, { ...PLAN_HALT, after: "stand" }, STILL, { hands: restHands, face: F_FIRM }) : a)),
     props: (F, as) => drumProps(drummerOf(as), F >= 271) },
   // 4 · « Le capitaine devient rouge comme une tomate » : he turns round, over the drummer's shoulder; his face goes red and shakes
-  { id: "4", f0: 302, f1: 363, cam: move(302, 363, [[0.55, 1.05, 0.62], [2.0, 1.2, 0], 40], [[0.75, 1.08, 0.5], [2.0, 1.22, 0], 34]),
+  { id: "4", f0: 302, f1: 363, cam: move(302, 363, [[0.55, 1.1, 0.6], [2.0, 1.15, 0], 48], [[0.85, 1.12, 0.45], [2.0, 1.18, 0], 41]),
     actors: (F) => ARMY.map((mb) => mb.m.id === "captain" ? member(mb, F, { ...HALTED, after: "stand" }, STILL, { turn: -Math.PI / 2, face: F < 318 ? F_PROUD : F_ANGRY, skin: [RED_SKIN, ramp(F, 320, 345)], jitter: F > 335 ? 0.03 : 0 })
       : mb.m.id === "drummer" ? member(mb, F, { ...HALTED, after: "stand" }, STILL, { hands: restHands, face: F_FIRM, head: { tilt: -0.12 } }) : member(mb, F, HALTED, STILL)),
     props: (F, as) => drumProps(drummerOf(as), true) },
   // 5 · « Joue, ou tu cires les bottes de tout le régiment ! » : side two-shot, the red captain leans over the little drummer and points at him
-  { id: "5", f0: 363, f1: 444, cam: move(363, 444, [[1.45, 0.95, -3.0], [1.45, 0.9, 0], 40], [[1.45, 0.98, -2.6], [1.45, 0.92, 0], 37]),
+  { id: "5", f0: 363, f1: 444, cam: move(363, 444, [[-0.35, 0.85, 0.88], [1.5, 0.95, -0.05], 50], [[-0.15, 0.87, 0.8], [1.5, 0.97, -0.05], 45]),
     actors: (F) => ARMY.map((mb) => mb.m.id === "captain" ? member(mb, F, { ...HALTED, after: "stand" }, STILL, { turn: -Math.PI / 2, face: speak(F_SHOUT, F, wordsIn(363, 440)), skin: [RED_SKIN, 1], lean: [-0.18, 0], jitter: 0.02,
         hands: (h, t) => [local(h, t, 0.22, 0.95, 0.85), local(h, t, -0.48, 0.55, -0.05)] })
       : mb.m.id === "drummer" ? member(mb, F, { ...HALTED, after: "stand" }, STILL, { hands: restHands, face: F_FIRM, head: { tilt: -0.16 } }) : member(mb, F, HALTED, STILL)),
     props: (F, as) => drumProps(drummerOf(as), true) },
   // 6 · « Les soldats éclatent de rire » : the rows laugh in a chain, still marking time
-  { id: "6a", f0: 444, f1: 500, cam: move(444, 500, [[0.5, 1.3, 0.75], [-3.0, 0.8, 0], 46], [[0.45, 1.25, 0.6], [-3.0, 0.78, 0], 42]),
+  { id: "6a", f0: 444, f1: 500, cam: move(444, 500, [[1.35, 1.75, 0.3], [-3.0, 0.85, 0], 46], [[1.25, 1.7, 0.25], [-3.0, 0.82, 0], 42]),
     actors: (F) => ARMY.map((mb) => mb.m.id === "captain" || mb.m.id === "drummer" ? member(mb, F, { ...HALTED, after: "stand" }, STILL, { turn: -Math.PI / 2, hands: mb.m.id === "drummer" ? restHands : undefined })
       : member(mb, F, HALTED, STILL, { face: F >= 446 + (mb.idx - 2) * 2 ? F_LAUGH(F + mb.idx) : mb.m.face, head: { tilt: F >= 446 + (mb.idx - 2) * 2 ? -0.1 : 0.02 } })),
     props: (F, as) => drumProps(drummerOf(as), true) },
   // … « et leurs bottes claquent toutes ensemble sur les planches » : low on the planks, every boot lands at once, dust jumps
-  { id: "6b", f0: 500, f1: 567, cam: (F) => { const l = landed(F); return { pos: [-2.6, 0.3 + (l.age < 3 ? 0.012 * (3 - l.age) : 0), -2.0], target: [-2.6, 0.18, 0], fov: 52 }; },
+  { id: "6b", f0: 500, f1: 567, cam: (F) => { const l = landed(F); return { pos: [-2.6, 0.22 + (l.age < 3 ? 0.012 * (3 - l.age) : 0), -1.6], target: [-2.6, 0.2, 0], fov: 55 }; },
     actors: (F) => ARMY.map((mb) => member(mb, F, HALTED, STILL, { face: F_LAUGH(F + mb.idx) })),
     props: (F, as) => [...drumProps(drummerOf(as), true), ...puffs(as, F)] },
 ];
