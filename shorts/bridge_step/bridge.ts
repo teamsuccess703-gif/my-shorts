@@ -30,9 +30,11 @@ export const mountBridge = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
       col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
     gGeo.setAttribute("color", new THREE.BufferAttribute(col, 3)); gGeo.computeVertexNormals(); }
   const ground = new THREE.Mesh(gGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, flatShading: true })); ground.receiveShadow = true; ground.userData.noInk = true; root.add(ground);
-  const plain = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshStandardMaterial({ color: "#86b86a", roughness: 0.95 })); plain.rotation.x = -Math.PI / 2; plain.position.y = -0.3; plain.userData.noInk = true; root.add(plain);
+  // the far meadow out to the mountains: a frame AROUND the detailed ground (a full plane covered the gorge)
+  const mPlain = new THREE.MeshStandardMaterial({ color: "#86b86a", roughness: 0.95 });
+  [[0, 765, 2400, 1270], [0, -765, 2400, 1270], [765, 0, 1270, 260], [-765, 0, 1270, 260]].forEach(([x, z, w, d]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mPlain); m.rotation.x = -Math.PI / 2; m.position.set(x, -0.3, z); m.receiveShadow = true; m.userData.noInk = true; root.add(m); });
   // the river: a long strip along z at the bottom of the gorge, with white foam lines
-  const river = new THREE.Mesh(new THREE.PlaneGeometry(16, 260), new THREE.MeshStandardMaterial({ color: "#3f86b8", roughness: 0.15, metalness: 0.1 }));
+  const river = new THREE.Mesh(new THREE.PlaneGeometry(16, 252), new THREE.MeshStandardMaterial({ color: "#3f86b8", roughness: 0.15, metalness: 0.1 }));
   river.rotation.x = -Math.PI / 2; river.position.y = RIVER_Y; river.userData.noInk = true; root.add(river);
   const foam = flatPaint("#e9f5fb", 0.6);
   for (let i = 0; i < 40; i++) { const f = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.02, 2 + rnd(i) * 4), foam); f.position.set(-6 + rnd(i + 9) * 12, RIVER_Y + 0.03, -120 + i * 6 + rnd(i + 3) * 3); f.userData.noInk = true; root.add(f); }

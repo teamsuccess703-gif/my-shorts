@@ -12,9 +12,9 @@ const H = BRIDGE.half;
 /** the views: from the cliff along the bridge · the whole bridge over the gorge · on the deck · the bridge rippling like a skipping rope */
 export const DECOR_VIEWS: { pos: V3; target: V3; fov: number; wave: Wave }[] = [
   { pos: [-H - 7, 2.4, 3.2], target: [0, -0.5, 0], fov: 62, wave: STILL },
-  { pos: [4, -3, 42], target: [0, -9, 0], fov: 62, wave: STILL },
-  { pos: [-5, 1.1, 0.4], target: [6, 0.9, 0], fov: 72, wave: STILL },
-  { pos: [4, -3, 42], target: [0, -9, 0], fov: 62, wave: { amp: 2.2, n: 3, phase: Math.PI / 2, roll: 0.12 } },
+  { pos: [6, -2, 46], target: [0, -6, 0], fov: 70, wave: STILL },
+  { pos: [-H - 4, 1.6, 0], target: [0, -0.6, 0], fov: 62, wave: STILL },
+  { pos: [6, -2, 46], target: [0, -6, 0], fov: 70, wave: { amp: 2.2, n: 3, phase: Math.PI / 2, roll: 0.12 } },
 ];
 
 const Inner: React.FC = () => {

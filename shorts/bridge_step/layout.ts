@@ -26,6 +26,7 @@ export const groundAt = (x: number, z: number) => {
   const H = BRIDGE.half, g = Math.abs(x) + 1.2 * Math.sin(z / 7) + 0.8 * Math.sin(z / 3.1 + x);
   const wall = smooth(H - 5, H - 0.6, g);                      // 0 in the gorge, 1 on the plateau
   const roll = 0.35 * Math.sin(x / 9 + 1) * Math.sin(z / 8) * smooth(H + 3, H + 12, Math.abs(x));
-  return -BRIDGE.gorge * (1 - wall) ** 0.7 + roll;
+  const open = 1 - smooth(60, 126, Math.abs(z));                // far up and down the river the gorge opens out into a low valley
+  return -BRIDGE.gorge * open * (1 - wall) ** 0.7 + roll;
 };
 export const RIVER_Y = -BRIDGE.gorge + 0.6;
