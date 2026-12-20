@@ -305,7 +305,7 @@ const SHOTS4: Shot[] = [
   { id: "20a", f0: 1824, f1: 1890, cam: (F) => { const c = posOf(captainOf(armyEpi(F))); return { pos: [c[0] + 2.8, c[1] + 1.05, 0.75], target: [c[0], c[1] + 0.85, -0.05], fov: 46, roll: 0.4 * Math.sin(F / 30) }; },
     actors: (F) => armyEpi(F), props: (F, as) => capDrum(as) },
   // … « et sur chaque pont, il le garde muet » : close on the captain and the drum, the same frame as the first shot; on « garde » his hand goes flat on the skin
-  { id: "20b", f0: 1890, f1: 1958, cam: move(1890, 1958, [[HALT + 1.55, 1.05, 0.72], [HALT, 0.88, -0.05], 50], [[HALT + 1.35, 1.03, 0.62], [HALT, 0.86, -0.05], 44]),
+  { id: "20b", f0: 1890, f1: 1958, cam: move(1890, 1958, [[HALT + 2.3, 0.95, 0.9], [HALT, 0.68, -0.05], 52], [[HALT + 2.05, 0.93, 0.8], [HALT, 0.68, -0.05], 47]),
     actors: (F) => armyEpi(Math.max(F, 2400), ramp(F, 1920, 1932)).map((a) => ({ ...a, pose: { ...a.pose, face: { ...a.pose.face, blink: blinkAt(F, BL) } } })), props: (F, as) => capDrum(as) },
 ];
 
